@@ -631,3 +631,35 @@ body {
   border-color: rgba(105,150,220,.35) !important;
 }
 
+/* PREMIUM LIQUID GLASS CARDS */
+
+.prompt-card {
+  background: rgba(255, 255, 255, 0.38) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(35px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(35px) saturate(200%) !important;
+  box-shadow:
+    0 15px 40px rgba(80, 110, 160, 0.10),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(120, 150, 200, 0.08) !important;
+}
+
+.hero .searchbar {
+  background: rgba(255, 255, 255, 0.32) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  box-shadow: 0 10px 30px rgba(80, 110, 160, 0.08) !important;
+}
+
+.hero .chip {
+  background: rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+}
+
+.prompt-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 45px rgba(80, 110, 160, 0.16) !important;
+}
