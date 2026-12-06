@@ -24,7 +24,12 @@ const promptId = params.get("prompt");
   (active==="All"||p.category===active) &&
   (`${p.title} ${p.category} ${p.prompt}`).toLowerCase().includes(q)
 );
-
+if (promptId) {
+  rows.sort((a, b) =>
+    String(a.id) === promptId ? -1 :
+    String(b.id) === promptId ? 1 : 0
+  );
+}
   count.textContent=`(${rows.length})`;
   document.getElementById("empty").classList.toggle("hidden",rows.length>0);
 
