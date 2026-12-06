@@ -105,6 +105,7 @@ grid.addEventListener("click", async e => {
       document.body.append(a);
       a.select();
       document.execCommand("copy");
+      trackEvent("prompt_copy", p.id);
       a.remove();
       toast();
     }
