@@ -54,32 +54,55 @@ grid.innerHTML=rows.map(p=>`
   `).join("");
 }
 
-grid.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const p=prompts.find(x=>String(x.id)===b.dataset.copy);if(!p)return;try{await navigator.clipboard.writeText(p.prompt);b.textContent="✓  Copied!";toast();setTimeout(()=>b.textContent="▢  Copy prompt",1500)}catch{const a=document.createElement("textarea");a.value=p.prompt;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast()}});
-search.addEventListener("input",render);document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".chip.active")?.classList.remove("active");b.classList.add("active");active=b.dataset.cat;render()}));
-document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==search){e.preventDefault();search.focus()}});
-document.getElementById("year").textContent=new Date().getFullYear();load();
+
 grid.addEventListener("click", async e => {
-  const btn = e.target.closest("[data-share]");
-  if (!btn) return;
+  const copyBtn = e.target.closest("[data-copy]");
+  const shareBtn = e.target.closest("[data-share]");
 
-  const p = prompts.find(x => String(x.id) === btn.dataset.share);
-  if (!p) return;
+  if (copyBtn) {
+    const p = prompts.find(x => String(x.id) === copyBtn.dataset.copy);
+    if (!p) return;
 
-  const url = `${location.origin}${location.pathname}?prompt=${encodeURIComponent(p.id)}`;
-
-  if (navigator.share) {
     try {
-      await navigator.share({
-        title: p.title,
-        text: p.prompt,
-        url: url
-      });
-    } catch (err) {}
-  } else {
-    await navigator.clipboard.writeText(url);
-    toast();
+      await navigator.clipboard.writeText(p.prompt);
+      copyBtn.textContent = "✓ Copied!";
+      toast();
+      setTimeout(() => copyBtn.innerHTML = "<span>▢</span> COPY PROMPT", 1500);
+    } catch {
+      const a = document.createElement("textarea");
+      a.value = p.prompt;
+      document.body.append(a);
+      a.select();
+      document.execCommand("copy");
+      a.remove();
+      toast();
+    }
+    return;
+  }
+
+  if (shareBtn) {
+    const p = prompts.find(x => String(x.id) === shareBtn.dataset.share);
+    if (!p) return;
+
+    const url = `${location.origin}${location.pathname}?prompt=${encodeURIComponent(p.id)}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: p.title,
+          text: p.prompt,
+          url
+        });
+      } else {
+        await navigator.clipboard.writeText(`${p.title}\n${url}`);
+        toast();
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") toast();
+    }
   }
 });
+
 
 
 // IMAGE AND PROMPT PREVIEW
