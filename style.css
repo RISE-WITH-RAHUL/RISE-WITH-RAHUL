@@ -780,3 +780,17 @@ body::before {
 .topbar nav .admin-link {
   color: #f3c878 !important;
 }
+
+
+header.topbar a.brand,
+header.topbar a.brand span {
+  color: #FFD700 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: 0 0 12px rgba(255,215,0,.7) !important;
+  -webkit-text-fill-color: #FFD700 !important;
+}
+
+header.topbar {
+  background: rgba(5,6,7,.92) !important;
+}
