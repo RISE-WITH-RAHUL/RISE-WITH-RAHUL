@@ -795,3 +795,20 @@ header.topbar a.brand span {
 header.topbar {
   background: rgba(5,6,7,.92) !important;
 }
+
+/* FIX IMAGE DISPLAY */
+.prompt-card .image-wrap {
+  height: auto !important;
+  aspect-ratio: auto !important;
+  overflow: hidden;
+  background: #edf2f8;
+}
+
+.prompt-card .image-wrap img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 450px;
+  object-fit: contain !important;
+  transform: none !important;
+  display: block;
+}
