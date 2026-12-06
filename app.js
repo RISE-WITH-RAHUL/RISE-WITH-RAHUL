@@ -95,6 +95,7 @@ grid.addEventListener("click", async e => {
 
     try {
       await navigator.clipboard.writeText(p.prompt);
+      trackEvent("prompt_copy", p.id);
       copyBtn.textContent = "✓ Copied!";
       toast();
       setTimeout(() => copyBtn.innerHTML = "<span>▢</span> COPY PROMPT", 1500);
