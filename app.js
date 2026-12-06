@@ -17,7 +17,8 @@ async function load(){if(db){const {data,error}=await db.from("prompts").select(
 
 function render(){
   const q=search.value.toLowerCase();
-
+const params = new URLSearchParams(window.location.search);
+const promptId = params.get("prompt");
   const rows=prompts.filter(p=>
     (active==="All"||p.category===active)&&
     (`${p.title} ${p.category} ${p.prompt}`).toLowerCase().includes(q)
