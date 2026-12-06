@@ -1,6 +1,31 @@
 const cfg=window.PROMPTORA_CONFIG||{};
 const configured=cfg.SUPABASE_URL?.startsWith("https://")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("PASTE");
 const db=configured?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+
+const visitorId = localStorage.getItem("rr_visitor_id") ||
+  (() => {
+    const id = crypto.randomUUID();
+    localStorage.setItem("rr_visitor_id", id);
+    return id;
+  })();
+
+async function trackEvent(eventType, promptId = null) {
+  if (!db) return;
+
+  const { error } = await db.from("analytics_events").insert({
+    event_type: eventType,
+    visitor_id: visitorId,
+    prompt_id: promptId ? String(promptId) : null
+  });
+
+  if (error) console.warn("Analytics error:", error);
+}
+
+if (!sessionStorage.getItem("rr_page_view_tracked")) {
+  trackEvent("page_view");
+  sessionStorage.setItem("rr_page_view_tracked", "yes");
+}
+
 const samples=[
 {id:"demo1",title:"Golden hour portrait",category:"Portrait",image_url:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900",prompt:"Ultra-realistic editorial portrait of a young person in warm golden-hour sunlight, natural skin texture, soft cinematic shadows, 85mm lens, shallow depth of field, premium fashion photography, highly detailed."},
 {id:"demo2",title:"Neon city after rain",category:"Cinematic",image_url:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900",prompt:"A cinematic futuristic city street after rainfall, glowing neon reflections across wet pavement, atmospheric fog, dramatic composition, anamorphic lens flare, photorealistic, rich cinematic color grading."},
