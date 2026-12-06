@@ -51,3 +51,112 @@ grid.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");
 search.addEventListener("input",render);document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".chip.active")?.classList.remove("active");b.classList.add("active");active=b.dataset.cat;render()}));
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==search){e.preventDefault();search.focus()}});
 document.getElementById("year").textContent=new Date().getFullYear();load();
+
+// IMAGE AND PROMPT PREVIEW
+const previewStyle = document.createElement("style");
+previewStyle.textContent = `
+.preview-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(15px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.preview-modal.show { display: flex; }
+.preview-box {
+  position: relative;
+  width: min(100%, 850px);
+  max-height: 90vh;
+  overflow: auto;
+  background: #fff;
+  color: #172033;
+  border-radius: 18px;
+  padding: 18px;
+}
+.preview-box img {
+  display: block;
+  width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.preview-box p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.preview-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 2;
+  border: 0;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  background: #e5c85e;
+  font-size: 22px;
+  cursor: pointer;
+}
+.prompt-text, .image-wrap img { cursor: zoom-in; }
+`;
+document.head.appendChild(previewStyle);
+
+const preview = document.createElement("div");
+preview.className = "preview-modal";
+preview.innerHTML = `
+  <div class="preview-box">
+    <button class="preview-close" aria-label="Close">×</button>
+    <div class="preview-content"></div>
+  </div>
+`;
+document.body.appendChild(preview);
+
+function openPreview(content) {
+  preview.querySelector(".preview-content").innerHTML = content;
+  preview.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closePreview() {
+  preview.classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+preview.querySelector(".preview-close").addEventListener("click", closePreview);
+preview.addEventListener("click", e => {
+  if (e.target === preview) closePreview();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closePreview();
+});
+
+grid.addEventListener("click", e => {
+  const img = e.target.closest(".image-wrap img");
+  if (img) {
+    const p = prompts.find(x => x.image_url === img.getAttribute("src"));
+    if (!p) return;
+    openPreview(
+      `<h3>${esc(p.title)}</h3>
+       <img src="${esc(p.image_url)}" alt="${esc(p.title)}">`
+    );
+    return;
+  }
+
+  const prompt = e.target.closest(".prompt-text");
+  if (prompt) {
+    const card = prompt.closest(".prompt-card");
+    const title = card.querySelector("h3").textContent;
+    const p = prompts.find(x => x.title === title);
+    if (!p) return;
+    openPreview(
+      `<h3>${esc(p.title)}</h3>
+       <p>${esc(p.prompt)}</p>`
+    );
+  }
+});
