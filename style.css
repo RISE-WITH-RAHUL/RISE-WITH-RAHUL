@@ -756,3 +756,27 @@ body::before {
   color: #17120a !important;
 }
 
+/* BRAND NAME - PREMIUM GOLD */
+
+.topbar .brand {
+  color: #f5e4bd !important;
+  text-shadow:
+    0 0 8px rgba(232,189,112,.35),
+    0 0 20px rgba(232,189,112,.15);
+}
+
+.topbar .brand .brandmark {
+  color: #f5c978 !important;
+}
+
+.topbar .brand .dot {
+  color: #ffd27d !important;
+}
+
+.topbar nav a {
+  color: #e4d8c2 !important;
+}
+
+.topbar nav .admin-link {
+  color: #f3c878 !important;
+}
