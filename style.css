@@ -663,3 +663,96 @@ body {
   transform: translateY(-5px);
   box-shadow: 0 20px 45px rgba(80, 110, 160, 0.16) !important;
 }
+
+/* GOLDEN LIQUID GLASS BACKGROUND */
+
+html, body {
+  background: #050607 !important;
+  color: #f5f5f5 !important;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(184,125,38,.19), transparent 38%),
+    radial-gradient(ellipse at 85% 45%, rgba(155,165,180,.12), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(130,80,20,.16), transparent 45%),
+    #050607 !important;
+}
+
+/* Ambient liquid glass waves */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .9;
+  background:
+    radial-gradient(ellipse at 20% 25%,
+      transparent 0 20%,
+      rgba(255,205,110,.16) 21%,
+      rgba(255,255,255,.05) 22%,
+      transparent 27%),
+    radial-gradient(ellipse at 80% 60%,
+      transparent 0 22%,
+      rgba(210,220,235,.12) 23%,
+      rgba(218,159,70,.13) 24%,
+      transparent 30%);
+  filter: blur(1px);
+}
+
+/* Glass surfaces */
+.topbar, footer {
+  background: rgba(12,13,15,.68) !important;
+  border-color: rgba(255,255,255,.12) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+.prompt-card,
+.hero .searchbar {
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(255,255,255,.17) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 15px 40px rgba(0,0,0,.28),
+    inset 0 1px 1px rgba(255,255,255,.16) !important;
+}
+
+.hero h1,
+.section-head h2,
+.prompt-card .card-body h3 {
+  color: #f5f2eb !important;
+}
+
+.hero h1 em,
+.dot,
+.admin-link {
+  color: #e8bd70 !important;
+}
+
+.hero > p,
+.prompt-card .prompt-text {
+  color: #b8b8b8 !important;
+}
+
+.hero .chip {
+  background: rgba(255,255,255,.06) !important;
+  color: #dedede !important;
+  border-color: rgba(255,255,255,.16) !important;
+}
+
+.hero .chip.active {
+  background: rgba(205,151,66,.25) !important;
+  color: #ffe0a0 !important;
+  border-color: rgba(230,180,95,.5) !important;
+}
+
+.prompt-card .copy-btn {
+  background: linear-gradient(135deg,#e8c47d,#a9772e) !important;
+  color: #17120a !important;
+}
+
