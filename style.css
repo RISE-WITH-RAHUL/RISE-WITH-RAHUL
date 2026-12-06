@@ -111,3 +111,149 @@
     transition: none;
   }
 }
+
+
+
+/* RISE WITH RAHUL - Premium Hero Section */
+
+.hero {
+  position: relative;
+  padding: 100px 20px 75px;
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 320px;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(229,200,94,.13),
+    transparent 70%
+  );
+  filter: blur(35px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid rgba(229,200,94,.25);
+  border-radius: 50px;
+  background: rgba(229,200,94,.06);
+  color: #e5c85e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero .eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e5c85e;
+  box-shadow: 0 0 12px #e5c85e;
+}
+
+.hero h1 {
+  max-width: 850px;
+  margin: 30px auto 20px;
+  font-size: clamp(42px, 8vw, 82px);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+
+.hero h1 em {
+  display: block;
+  font-style: normal;
+  color: #e5c85e;
+  text-shadow: 0 0 35px rgba(229,200,94,.18);
+}
+
+.hero > p {
+  max-width: 540px;
+  margin: 0 auto 32px;
+  color: rgba(242,243,238,.62);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.hero .searchbar {
+  max-width: 620px;
+  margin: 0 auto 26px;
+  min-height: 60px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 12px 40px rgba(0,0,0,.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.hero .searchbar:focus-within {
+  border-color: rgba(229,200,94,.55);
+  box-shadow: 0 0 0 4px rgba(229,200,94,.07);
+}
+
+.hero .chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero .chip {
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.035);
+  color: rgba(255,255,255,.72);
+  border-radius: 50px;
+  padding: 10px 17px;
+  font-size: 12px;
+  transition: .25s ease;
+}
+
+.hero .chip:hover,
+.hero .chip.active {
+  color: #0b0d0c;
+  background: #e5c85e;
+  border-color: #e5c85e;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 75px 16px 55px;
+  }
+
+  .hero h1 {
+    font-size: clamp(39px, 11vw, 55px);
+    letter-spacing: -2px;
+  }
+
+  .hero > p {
+    font-size: 13px;
+  }
+
+  .hero .searchbar {
+    min-height: 54px;
+  }
+
+  .hero .chips {
+    gap: 8px;
+  }
+
+  .hero .chip {
+    padding: 9px 13px;
+    font-size: 11px;
+  }
+}
+
