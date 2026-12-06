@@ -28,7 +28,8 @@ const promptId = params.get("prompt");
   count.textContent=`(${rows.length})`;
   document.getElementById("empty").classList.toggle("hidden",rows.length>0);
 
-  grid.innerHTML=rows.map(p=>`
+  
+grid.innerHTML=rows.map(p=>`
     <article class="prompt-card" data-prompt-id="${encodeURIComponent(p.id)}">
       <div class="image-wrap">
         <img src="${esc(p.image_url||"")}" alt="${esc(p.title)}" loading="lazy"
@@ -43,6 +44,10 @@ const promptId = params.get("prompt");
 
         <button class="copy-btn" data-copy="${esc(p.id)}">
           <span>▢</span> COPY PROMPT
+        </button>
+
+        <button class="copy-btn" data-share="${esc(p.id)}">
+          ↗ SHARE
         </button>
       </div>
     </article>
