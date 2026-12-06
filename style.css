@@ -563,3 +563,8 @@ footer .brand {
     transition: none !important;
   }
 }
+
+body {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
