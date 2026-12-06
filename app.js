@@ -214,3 +214,24 @@ grid.addEventListener("click", e => {
   }
 });
 
+search.addEventListener("input", render);
+
+document.querySelectorAll(".chip").forEach(b =>
+  b.addEventListener("click", () => {
+    document.querySelector(".chip.active")?.classList.remove("active");
+    b.classList.add("active");
+    active = b.dataset.cat;
+    render();
+  })
+);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== search) {
+    e.preventDefault();
+    search.focus();
+  }
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+load();
