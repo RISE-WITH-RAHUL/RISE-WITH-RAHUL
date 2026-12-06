@@ -214,21 +214,3 @@ grid.addEventListener("click", e => {
   }
 });
 
-// OPEN SPECIFIC PROMPT FROM LINK
-if (promptId) {
-  const target = prompts.find(p => String(p.id) === promptId);
-
-  if (target) {
-    active = "All";
-    search.value = "";
-    render();
-
-    const card = grid.querySelector(
-      `[data-prompt-id="${CSS.escape(promptId)}"]`
-    );
-
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }
-}
