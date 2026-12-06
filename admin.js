@@ -13,4 +13,47 @@ $("adminList").addEventListener("click",async e=>{const ed=e.target.closest("[da
 $("cancelEdit").addEventListener("click",resetForm);
 function resetForm(){editing=null;$("promptForm").reset();$("promptId").value="";$("formTitle").textContent="Add a new prompt";$("saveBtn").textContent="Publish prompt ↗";$("cancelEdit").classList.add("hidden");msg("saveMsg","")}
 $("promptForm").addEventListener("submit",async e=>{e.preventDefault();if(!client)return;const btn=$("saveBtn");btn.disabled=true;msg("saveMsg","Saving…");let image=$("imageUrl").value.trim();const file=$("imageFile").files[0];if(file){const ext=(file.name.split(".").pop()||"jpg").toLowerCase();const path=`${crypto.randomUUID()}.${ext}`;const {error:upErr}=await client.storage.from("prompt-images").upload(path,file,{upsert:false,contentType:file.type});if(upErr){msg("saveMsg",upErr.message);btn.disabled=false;return}image=client.storage.from("prompt-images").getPublicUrl(path).data.publicUrl}if(!image){msg("saveMsg","Please provide an image URL or upload an image.");btn.disabled=false;return}const row={title:$("title").value.trim(),category:$("category").value,image_url:image,prompt:$("prompt").value.trim()};const result=editing?await client.from("prompts").update(row).eq("id",editing):await client.from("prompts").insert(row);btn.disabled=false;if(result.error){msg("saveMsg",result.error.message);return}toast(editing?"Changes saved":"Prompt published");resetForm();loadList()});
+
+async function loadAnalytics() {
+  const { data, error } = await client
+    .from("analytics_events")
+    .select("event_type, visitor_id, prompt_id");
+
+  if (error) {
+    $("mostCopied").textContent = "Analytics error: " + error.message;
+    return;
+  }
+
+  const visitors = new Set(data.map(x => x.visitor_id)).size;
+  const views = data.filter(x => x.event_type === "page_view").length;
+  const copies = data.filter(x => x.event_type === "prompt_copy").length;
+
+  $("analyticsVisitors").textContent = visitors;
+  $("analyticsViews").textContent = views;
+  $("analyticsCopies").textContent = copies;
+
+  const counts = {};
+  data.filter(x => x.event_type === "prompt_copy").forEach(x => {
+    if (x.prompt_id) {
+      counts[x.prompt_id] = (counts[x.prompt_id] || 0) + 1;
+    }
+  });
+
+  const { data: prompts } = await client
+    .from("prompts")
+    .select("id, title");
+
+  const titles = Object.fromEntries(
+    (prompts || []).map(p => [String(p.id), p.title])
+  );
+
+  const popular = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1]);
+
+  $("mostCopied").innerHTML = popular.length
+    ? popular.map(([id, total]) =>
+        `<p>${esc(titles[id] || "Deleted prompt")} — <strong>${total} copies</strong></p>`
+      ).join("")
+    : "<p>No prompt copies yet.</p>";
+}
 init();
