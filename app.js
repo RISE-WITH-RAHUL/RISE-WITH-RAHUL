@@ -55,6 +55,29 @@ grid.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");
 search.addEventListener("input",render);document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".chip.active")?.classList.remove("active");b.classList.add("active");active=b.dataset.cat;render()}));
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==search){e.preventDefault();search.focus()}});
 document.getElementById("year").textContent=new Date().getFullYear();load();
+grid.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-share]");
+  if (!btn) return;
+
+  const p = prompts.find(x => String(x.id) === btn.dataset.share);
+  if (!p) return;
+
+  const url = `${location.origin}${location.pathname}?prompt=${encodeURIComponent(p.id)}`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: p.title,
+        text: p.prompt,
+        url: url
+      });
+    } catch (err) {}
+  } else {
+    await navigator.clipboard.writeText(url);
+    toast();
+  }
+});
+
 
 // IMAGE AND PROMPT PREVIEW
 const previewStyle = document.createElement("style");
