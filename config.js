@@ -1,4 +1,4 @@
 window.PROMPTORA_CONFIG = {
-  SUPABASE_URL: "তোমার_SUPABASE_URL",
-  SUPABASE_ANON_KEY: "তোমার_ANON_PUBLIC_KEY"
+  SUPABASE_URL: "https://znadxxwnsmjlrdianutf].supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWR4eHduc21qbHJkaWFudXRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MjgyOTcsImV4cCI6MjExMjEwNDI5N30.APW76urnl8mHAi7dokPvND1Kbm_BdMigCiHYhJnJzCU"
 };
