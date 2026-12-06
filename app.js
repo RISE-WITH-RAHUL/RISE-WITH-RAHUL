@@ -14,7 +14,39 @@ const grid=document.getElementById("grid"),search=document.getElementById("searc
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toast(){const t=document.getElementById("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}
 async function load(){if(db){const {data,error}=await db.from("prompts").select("*").order("created_at",{ascending:false});if(!error&&data)prompts=data;else console.warn(error)}render()}
-function render(){const q=search.value.toLowerCase();const rows=prompts.filter(p=>(active==="All"||p.category===active)&&(`${p.title} ${p.category} ${p.prompt}`).toLowerCase().includes(q));count.textContent=`(${rows.length})`;document.getElementById("empty").classList.toggle("hidden",rows.length>0);grid.innerHTML=rows.map(p=>`<article class="prompt-card"><div class="image-wrap"><img src="${esc(p.image_url||"")}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900'"><span class="category-tag">${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><div class="prompt-label">IMAGE GENERATION PROMPT</div><p class="prompt-text">${esc(p.prompt)}</p><button class="copy-btn" data-copy="${esc(p.id)}">▢ &nbsp; Copy prompt</button></div></article>`).join("");}
+
+function render(){
+  const q=search.value.toLowerCase();
+
+  const rows=prompts.filter(p=>
+    (active==="All"||p.category===active)&&
+    (`${p.title} ${p.category} ${p.prompt}`).toLowerCase().includes(q)
+  );
+
+  count.textContent=`(${rows.length})`;
+  document.getElementById("empty").classList.toggle("hidden",rows.length>0);
+
+  grid.innerHTML=rows.map(p=>`
+    <article class="prompt-card">
+      <div class="image-wrap">
+        <img src="${esc(p.image_url||"")}" alt="${esc(p.title)}" loading="lazy"
+        onerror="this.src='https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900'">
+        <span class="category-tag">${esc(p.category)}</span>
+      </div>
+
+      <div class="card-body">
+        <h3>${esc(p.title)}</h3>
+        <div class="prompt-label">✦ AI IMAGE PROMPT</div>
+        <p class="prompt-text">${esc(p.prompt)}</p>
+
+        <button class="copy-btn" data-copy="${esc(p.id)}">
+          <span>▢</span> COPY PROMPT
+        </button>
+      </div>
+    </article>
+  `).join("");
+}
+
 grid.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const p=prompts.find(x=>String(x.id)===b.dataset.copy);if(!p)return;try{await navigator.clipboard.writeText(p.prompt);b.textContent="✓  Copied!";toast();setTimeout(()=>b.textContent="▢  Copy prompt",1500)}catch{const a=document.createElement("textarea");a.value=p.prompt;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast()}});
 search.addEventListener("input",render);document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".chip.active")?.classList.remove("active");b.classList.add("active");active=b.dataset.cat;render()}));
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==search){e.preventDefault();search.focus()}});
