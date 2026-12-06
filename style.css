@@ -380,3 +380,186 @@
     transition: none;
   }
 }
+
+/* RISE WITH RAHUL - iOS LIGHT LIQUID GLASS THEME */
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, #ffffff 0%, transparent 55%),
+    linear-gradient(145deg, #edf3fa, #e7edf5 55%, #f7f9fc) !important;
+  color: #172033 !important;
+}
+
+/* Floating Glass Navbar */
+.topbar {
+  background: rgba(255,255,255,.62) !important;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid rgba(255,255,255,.8) !important;
+  box-shadow: 0 8px 30px rgba(40,60,90,.07);
+}
+
+.brand {
+  color: #172033 !important;
+}
+
+.topbar nav a {
+  color: #34445b !important;
+}
+
+/* Hero */
+.hero h1 {
+  color: #172033 !important;
+}
+
+.hero h1 em {
+  background: linear-gradient(120deg,#5687d9,#8a6de0,#55a9c9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+.hero > p {
+  color: #68768b !important;
+}
+
+.hero .eyebrow {
+  color: #5276b6 !important;
+  background: rgba(255,255,255,.58) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow: 0 4px 18px rgba(70,100,150,.08);
+}
+
+.hero .eyebrow span {
+  background: #6b9be8 !important;
+  box-shadow: 0 0 12px rgba(107,155,232,.6) !important;
+}
+
+.hero::before {
+  background: radial-gradient(ellipse,rgba(130,165,230,.18),transparent 70%) !important;
+}
+
+/* Glass Search */
+.hero .searchbar {
+  background: rgba(255,255,255,.65) !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  box-shadow: 0 10px 35px rgba(45,65,100,.09), inset 0 1px 1px #fff !important;
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+}
+
+.hero .searchbar input {
+  color: #172033 !important;
+}
+
+.hero .searchbar input::placeholder {
+  color: #8794a8 !important;
+}
+
+.hero .searchbar kbd {
+  color: #61718a !important;
+}
+
+/* Floating Glass Category Pills */
+.hero .chip {
+  background: rgba(255,255,255,.58) !important;
+  color: #52627a !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  box-shadow: 0 4px 14px rgba(40,60,90,.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.hero .chip.active,
+.hero .chip:hover {
+  background: rgba(104,145,215,.2) !important;
+  color: #315b9e !important;
+  border-color: rgba(104,145,215,.35) !important;
+}
+
+/* Gallery */
+.gallery-wrap {
+  color: #172033 !important;
+}
+
+.section-head h2 {
+  color: #172033 !important;
+}
+
+.section-head .eyebrow {
+  color: #6484b7 !important;
+}
+
+.sort-label {
+  color: #71819a !important;
+}
+
+/* Glass Prompt Cards */
+.prompt-card {
+  background: rgba(255,255,255,.57) !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  box-shadow: 0 12px 35px rgba(40,60,90,.09),
+              inset 0 1px 1px rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+.prompt-card:hover {
+  border-color: rgba(115,153,218,.55) !important;
+  box-shadow: 0 18px 42px rgba(55,85,130,.14) !important;
+}
+
+.prompt-card .card-body h3 {
+  color: #1d2b42 !important;
+}
+
+.prompt-card .prompt-label {
+  color: #668bc8 !important;
+}
+
+.prompt-card .prompt-text {
+  color: #68778d !important;
+}
+
+.prompt-card .category-tag {
+  color: #345c9b !important;
+  background: rgba(255,255,255,.78) !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+}
+
+.prompt-card .copy-btn {
+  background: rgba(110,150,215,.13) !important;
+  color: #416ba9 !important;
+  border: 1px solid rgba(110,150,215,.3) !important;
+}
+
+.prompt-card .copy-btn:hover {
+  background: #6e96d7 !important;
+  color: #fff !important;
+}
+
+/* Glass Footer */
+footer {
+  background: rgba(255,255,255,.58) !important;
+  border-top: 1px solid rgba(255,255,255,.9) !important;
+  color: #718096 !important;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+}
+
+footer .brand {
+  color: #26364e !important;
+}
+
+/* Facebook Glass */
+.facebook-glass {
+  box-shadow: 0 12px 35px rgba(40,60,90,.12) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-card,
+  .prompt-card .image-wrap img {
+    transition: none !important;
+  }
+}
