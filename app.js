@@ -20,7 +20,7 @@ function render(){
 const params = new URLSearchParams(window.location.search);
 const promptId = params.get("prompt");
   const rows=prompts.filter(p=>
-  (!promptId || String(p.id) === promptId) &&
+  (!promptId || true) &&
   (active==="All"||p.category===active) &&
   (`${p.title} ${p.category} ${p.prompt}`).toLowerCase().includes(q)
 );
