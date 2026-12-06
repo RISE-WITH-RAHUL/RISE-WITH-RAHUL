@@ -53,9 +53,7 @@ grid.innerHTML=rows.map(p=>`
     </article>
   `).join("");
 }
-<button class="copy-btn" data-share="${esc(p.id)}">
-  ↗ SHARE
-</button>
+
 grid.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const p=prompts.find(x=>String(x.id)===b.dataset.copy);if(!p)return;try{await navigator.clipboard.writeText(p.prompt);b.textContent="✓  Copied!";toast();setTimeout(()=>b.textContent="▢  Copy prompt",1500)}catch{const a=document.createElement("textarea");a.value=p.prompt;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast()}});
 search.addEventListener("input",render);document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".chip.active")?.classList.remove("active");b.classList.add("active");active=b.dataset.cat;render()}));
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==search){e.preventDefault();search.focus()}});
