@@ -27,7 +27,7 @@ function render(){
   document.getElementById("empty").classList.toggle("hidden",rows.length>0);
 
   grid.innerHTML=rows.map(p=>`
-    <article class="prompt-card">
+    <article class="prompt-card" data-prompt-id="${encodeURIComponent(p.id)}">
       <div class="image-wrap">
         <img src="${esc(p.image_url||"")}" alt="${esc(p.title)}" loading="lazy"
         onerror="this.src='https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900'">
