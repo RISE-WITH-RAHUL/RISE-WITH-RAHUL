@@ -245,10 +245,8 @@
   <!-- APPLICATION SCRIPT -->
   <script src="app.js?v=13"></script>
 
-/* =====================================
-   INTERACTIVE LIQUID SPLASH ENGINE
-   ===================================== */
 
+<script>
 document.addEventListener("click", function (event) {
   const button = event.target.closest(
     "button, .chip, .topbar nav a"
@@ -256,12 +254,9 @@ document.addEventListener("click", function (event) {
 
   if (!button) return;
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const rect = button.getBoundingClientRect();
-
   const x = event.clientX - rect.left;
   const y = event.clientY - rect.top;
 
@@ -275,9 +270,7 @@ document.addEventListener("click", function (event) {
     const drop = document.createElement("span");
     drop.className = "liquid-drop";
 
-    const angle = (Math.PI * 2 * i) / 8 +
-      (Math.random() * 0.35);
-
+    const angle = Math.PI * 2 * i / 8 + Math.random() * .35;
     const distance = 18 + Math.random() * 28;
 
     drop.style.setProperty("--click-x", `${x}px`);
@@ -287,16 +280,13 @@ document.addEventListener("click", function (event) {
     drop.style.setProperty("--drop-size", `${4 + Math.random() * 5}px`);
 
     button.appendChild(drop);
-
-    drop.addEventListener("animationend", () => drop.remove(), {
-      once: true
-    });
+    drop.addEventListener("animationend", () => drop.remove(), { once: true });
   }
 
-  ripple.addEventListener("animationend", () => ripple.remove(), {
-    once: true
-  });
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
 });
+</script>
+
     
 </body>
 </html>
