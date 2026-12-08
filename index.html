@@ -294,27 +294,7 @@ document.addEventListener("click", function (event) {
 </script>
 
 
-<script>
-document.addEventListener("click", function(e) {
-  const btn = e.target.closest(
-    "button, .chip, .topbar nav a, .facebook-glass"
-  );
 
-  if (!btn) return;
-
-  const rect = btn.getBoundingClientRect();
-  const ripple = document.createElement("span");
-
-  ripple.className = "fluid-ripple";
-
-  ripple.style.left = (e.clientX - rect.left) + "px";
-  ripple.style.top = (e.clientY - rect.top) + "px";
-
-  btn.appendChild(ripple);
-
-  setTimeout(() => ripple.remove(), 750);
-});
-</script>
   
     
 </body>
