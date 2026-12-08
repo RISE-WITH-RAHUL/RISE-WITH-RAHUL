@@ -352,7 +352,6 @@ addClearButton(
 // Website Visit History
 let visitHistoryData = [];
 
-
 async function loadVisitHistory() {
   const box = $("visitHistoryList");
   if (!box) return;
@@ -432,24 +431,6 @@ async function loadVisitHistory() {
   applyVisitFilters();
 }
 
-
-  visitHistoryData = data || [];
-  renderVisitHistory(visitHistoryData);
-
-  $("visitHistorySearch").addEventListener("input", e => {
-    const query = e.target.value.trim().toLowerCase();
-
-    const filtered = visitHistoryData.filter(v =>
-      String(v.visitor_id || "")
-        .toLowerCase()
-        .includes(query)
-    );
-
-    renderVisitHistory(filtered);
-  });
-  
-}
-
 function renderVisitHistory(records) {
   const results = $("visitHistoryResults");
   if (!results) return;
@@ -471,6 +452,7 @@ function renderVisitHistory(records) {
     </div>
   `).join("");
 }
+
 
 
 // GPS Location History
