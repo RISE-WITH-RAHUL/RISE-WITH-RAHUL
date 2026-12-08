@@ -266,62 +266,92 @@ document.addEventListener("keydown", e => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Automatic Location Popup
+// One-time Location Consent & Future Updates
 const popup = document.getElementById("locationPopup");
 const allowBtn = document.getElementById("allowLocationBtn");
 const skipBtn = document.getElementById("skipLocationBtn");
 
-if (popup) {
-  setTimeout(() => popup.classList.add("show"), 1000);
-}
+const consentKey = "rr_location_consent";
+const sessionKey = "rr_location_tracked_session";
 
-skipBtn?.addEventListener("click", () => {
-  popup.classList.remove("show");
-});
+async function saveVisitorLocation(position) {
+  const { latitude, longitude, accuracy } = position.coords;
 
-allowBtn?.addEventListener("click", () => {
-  if (!navigator.geolocation || !db) {
-    alert("Location service is unavailable.");
+  const { error } = await db.from("visitor_locations").insert({
+    visitor_id: visitorId,
+    permission_status: "allowed",
+    latitude,
+    longitude,
+    accuracy_m: accuracy,
+    device_info: navigator.userAgent,
+    browser_info: navigator.userAgent
+  });
+
+  if (error) {
+    console.warn("Location save error:", error);
     return;
   }
+
+  sessionStorage.setItem(sessionKey, "yes");
+}
+
+function requestVisitorLocation() {
+  if (!navigator.geolocation || !db) return;
+
+  navigator.geolocation.getCurrentPosition(
+    saveVisitorLocation,
+    error => console.warn("Location unavailable:", error.message),
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+  );
+}
+
+// Check visitor consent
+if (localStorage.getItem(consentKey) === "granted") {
+  if (!sessionStorage.getItem(sessionKey)) {
+    requestVisitorLocation();
+  }
+} else if (!localStorage.getItem(consentKey)) {
+  setTimeout(() => popup?.classList.add("show"), 1000);
+}
+
+// Visitor explicitly agrees
+allowBtn?.addEventListener("click", () => {
+  if (!navigator.geolocation || !db) return;
 
   allowBtn.disabled = true;
   allowBtn.textContent = "Waiting for permission...";
 
   navigator.geolocation.getCurrentPosition(
     async position => {
-      const { latitude, longitude, accuracy } = position.coords;
-
-      const { error } = await db.from("visitor_locations").insert({
-        visitor_id: visitorId,
-        permission_status: "allowed",
-        latitude,
-        longitude,
-        accuracy_m: accuracy,
-        device_info: navigator.userAgent,
-        browser_info: navigator.userAgent
-      });
-
-      if (error) {
-        alert("Could not save location.");
-        allowBtn.disabled = false;
-        allowBtn.textContent = "Allow Location";
-        return;
-      }
-
-      popup.classList.remove("show");
+      await saveVisitorLocation(position);
+      localStorage.setItem(consentKey, "granted");
+      popup?.classList.remove("show");
     },
     error => {
+      allowBtn.disabled = false;
+      allowBtn.textContent = "Allow Location & Future Updates";
+
       alert(
         error.code === 1
           ? "Location permission denied."
-          : "Could not get location."
+          : "Could not get your location."
       );
-
-      allowBtn.disabled = false;
-      allowBtn.textContent = "Allow Location";
     },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
   );
+});
+
+// Visitor declines
+skipBtn?.addEventListener("click", () => {
+  localStorage.setItem(consentKey, "declined");
+  popup?.classList.remove("show");
 });
 load();
