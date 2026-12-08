@@ -399,21 +399,7 @@ async function loadVisitHistory() {
 
     renderVisitHistory(filtered);
   });
-  $("visitHistoryDate").addEventListener("change", e => {
-  const selectedDate = e.target.value;
-
-  const filtered = visitHistoryData.filter(v => {
-    if (!selectedDate) return true;
-
-    const date = new Date(v.created_at).toLocaleDateString("en-CA", {
-      timeZone: "Asia/Dhaka"
-    });
-
-    return date === selectedDate;
-  });
-
-  renderVisitHistory(filtered);
-});
+  
 }
 
 function renderVisitHistory(records) {
