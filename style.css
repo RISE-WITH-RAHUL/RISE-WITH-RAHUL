@@ -1592,3 +1592,32 @@ button:focus-visible,
 }
 /* LIQUID WATER RIPPLE */
 
+
+/* iOS INSPIRED SPRING MOTION */
+
+.copy-btn,
+#shareLocationBtn,
+#allowLocationBtn,
+#skipLocationBtn,
+.preview-close,
+.topbar nav .admin-link,
+.chip {
+  transform-origin: center;
+  transition:
+    transform 650ms cubic-bezier(.16, 1.2, .3, 1),
+    box-shadow 450ms ease,
+    filter 450ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.copy-btn:active,
+#shareLocationBtn:active,
+#allowLocationBtn:active,
+#skipLocationBtn:active,
+.preview-close:active,
+.topbar nav .admin-link:active,
+.chip:active {
+  transform: scale(.96);
+  filter: brightness(1.15) saturate(1.15);
+}
