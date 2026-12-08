@@ -332,15 +332,11 @@ allowBtn?.addEventListener("click", () => {
       popup?.classList.remove("show");
     },
     error => {
-      allowBtn.disabled = false;
-      allowBtn.textContent = "Allow Location & Future Updates";
+  console.warn("Location unavailable:", error.message);
 
-      alert(
-        error.code === 1
-          ? "Location permission denied."
-          : "Could not get your location."
-      );
-    },
+  localStorage.setItem("rr_location_consent", "declined");
+  popup?.classList.remove("show");
+},
     {
       enableHighAccuracy: true,
       timeout: 15000,
