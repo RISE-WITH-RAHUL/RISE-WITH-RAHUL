@@ -1,92 +1,249 @@
-<!doctype html>
-<html lang="bn">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RISE WITH RAHUL— AI Prompt Gallery</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=108">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#edf2ff">
+  <meta name="description" content="Explore premium AI image prompts. Discover, copy and create with RISE WITH RAHUL.">
+
+  <title>RISE WITH RAHUL — AI Prompt Gallery</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=109">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="#"><span class="brandmark">🚀</span> RISE WITH RAHUL<span class="dot">.</span></a><nav><a href="#gallery">Explore</a><a href="admin.html" class="admin-link">Admin ↗</a></nav></header>
-<main>
 
-<section class="hero">
-  <div class="eyebrow">
-    <span></span>
-    THE AI PROMPT LIBRARY
+  <!-- BACKGROUND -->
+  <div class="ambient-background" aria-hidden="true">
+    <div class="ambient-orb orb-one"></div>
+    <div class="ambient-orb orb-two"></div>
+    <div class="ambient-orb orb-three"></div>
   </div>
 
-  <h1>
-    Turn Ideas Into
-    <em>Visual Magic.</em>
-  </h1>
+  <!-- NAVIGATION -->
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brandmark">࿃</span>
+      RISE WITH RAHUL<span class="dot">.</span>
+    </a>
 
-  <p>
-    Explore powerful AI prompts. Copy, customize,
-    and transform your imagination into reality.
-  </p>
+    <nav>
+      <a href="#gallery">Explore</a>
+      <a href="admin.html" class="admin-link">Admin ↗</a>
+    </nav>
+  </header>
 
-  <div class="searchbar">
-    <span>⌕</span>
-    <input id="search" placeholder="Search prompts, styles, or categories…">
-    <kbd>/</kbd>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+
+      <div class="hero-glass">
+
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          THE AI PROMPT LIBRARY
+        </div>
+
+        <h1>
+          Turn Ideas Into
+          <em>Visual Magic.</em>
+        </h1>
+
+        <p class="hero-description">
+          Explore powerful AI prompts. Copy, customize,
+          and transform your imagination into reality.
+        </p>
+
+        <!-- SEARCH -->
+        <div class="searchbar">
+          <span class="search-icon">⌕</span>
+
+          <input
+            id="search"
+            type="search"
+            placeholder="Search prompts, styles, or categories…"
+            autocomplete="off"
+          >
+
+          <kbd>/</kbd>
+        </div>
+
+        <!-- CATEGORY FILTERS -->
+        <div class="chips" id="categories">
+
+          <button class="chip active" data-cat="All" type="button">
+            All prompts
+          </button>
+
+          <button class="chip" data-cat="Portrait" type="button">
+            Portrait
+          </button>
+
+          <button class="chip" data-cat="Cinematic" type="button">
+            Cinematic
+          </button>
+
+          <button class="chip" data-cat="Fashion" type="button">
+            Fashion
+          </button>
+
+          <button class="chip" data-cat="Fantasy" type="button">
+            Fantasy
+          </button>
+
+          <button class="chip" data-cat="Nature" type="button">
+            Nature
+          </button>
+
+        </div>
+
+        <!-- LOCATION -->
+        <div class="location-box">
+
+          <div class="location-copy">
+            <span class="location-symbol">⌖</span>
+
+            <div>
+              <strong>Help us understand our audience</strong>
+              <p>Share your location only if you choose to.</p>
+            </div>
+          </div>
+
+          <button id="shareLocationBtn" type="button">
+            Share My Location
+          </button>
+
+          <small id="locationStatus" aria-live="polite"></small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery-wrap" id="gallery">
+
+      <div class="section-head">
+
+        <div>
+          <div class="eyebrow">CURATED COLLECTION</div>
+
+          <h2>
+            Explore prompts
+            <span id="count">(0)</span>
+          </h2>
+        </div>
+
+        <div class="sort-label">
+          FRESH INSPIRATION ✳
+        </div>
+
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div id="empty" class="empty hidden">
+        No prompts found. Try another search.
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+
+    <a class="brand" href="#">
+      <span class="brandmark">࿃</span>
+      RISE WITH RAHUL<span class="dot">.</span>
+    </a>
+
+    <span class="copyright">
+      Made for creators. © <span id="year"></span>
+    </span>
+
+    <a
+      class="facebook-glass"
+      href="https://www.facebook.com/share/1CHJwdcjd7/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+
+      <span class="fb-icon">f</span>
+
+      <span class="fb-text">
+        <strong>FOLLOW OUR FACEBOOK PAGE</strong>
+        <small>Join the RISE WITH RAHUL community</small>
+      </span>
+
+      <span class="fb-cta">FOLLOW PAGE ↗</span>
+
+    </a>
+
+  </footer>
+
+  <!-- LOCATION CONSENT POPUP -->
+  <div
+    id="locationPopup"
+    class="location-popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="locationPopupTitle"
+  >
+
+    <div class="location-card">
+
+      <div class="location-icon">📍</div>
+
+      <h2 id="locationPopupTitle">
+        Welcome to RISE WITH RAHUL
+      </h2>
+
+      <p>
+        We're happy to have you here!
+
+        <br><br>
+
+        Explore amazing AI prompts and discover
+        new creative ideas.
+
+        <br><br>
+
+        You can choose whether to share your
+        location. Your browser will ask for permission.
+      </p>
+
+      <button id="allowLocationBtn" type="button">
+        Continue →
+      </button>
+
+      <button id="skipLocationBtn" type="button">
+        Not Now
+      </button>
+
+    </div>
+
   </div>
 
-  <div class="chips" id="categories">
-    <button class="chip active" data-cat="All">All prompts</button>
-    <button class="chip" data-cat="Portrait">Portrait</button>
-    <button class="chip" data-cat="Cinematic">Cinematic</button>
-    <button class="chip" data-cat="Fashion">Fashion</button>
-    <button class="chip" data-cat="Fantasy">Fantasy</button>
-    <button class="chip" data-cat="Nature">Nature</button>
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status">
+    Copied to clipboard ✓
   </div>
-  <div class="location-box">
-  <p>Share your location to help us understand our audience.</p>
-  <button id="shareLocationBtn" type="button">
-    📍 Share My Location
-  </button>
-  <small id="locationStatus"></small>
-  </div>
-</section>
 
-<section class="gallery-wrap" id="gallery"><div class="section-head"><div><div class="eyebrow">CURATED COLLECTION</div><h2>Explore prompts <span id="count"></span></h2></div><div class="sort-label">FRESH INSPIRATION ✳</div></div><div class="grid" id="grid"></div><div id="empty" class="empty hidden">No prompts found. Try another search.</div></section>
-</main>
-<footer>
-  <a class="brand" href="#">
-    <span class="brandmark">࿃</span> RISE WITH RAHUL<span class="dot">.</span>
-  </a>
-  <span>Made for creators. © <span id="year"></span></span>
-  
-<a class="facebook-glass"
-   href="https://www.facebook.com/share/1CHJwdcjd7/"
-   target="_blank"
-   rel="noopener noreferrer">
-  <span class="fb-icon">f</span>
-  <span class="fb-text">
-    <strong>FOLLOW OUR FACEBOOK PAGE</strong>
-    <small>Join the RISE WITH RAHUL community</small>
-  </span>
-  <span class="fb-cta">FOLLOW PAGE ↗</span>
-</a>
-</footer>
-<div id="locationPopup" class="location-popup">
-  <div class="location-card">
-    <div class="location-icon">🚀</div>
+  <!-- APPLICATION SCRIPT -->
+  <script src="app.js?v=13"></script>
 
-    <h2>Welcome to RISE WITH RAHUL</h2>
-
-    <p>
-      We're Happy to Have You Here!
-      <br><br>
-      Explore amazing AI prompts, discover new ideas
-      and unleash your creativity.
-      <br><br>
-      
-    </p>
-
-    <button id="allowLocationBtn">Continue →</button>
-  </div>
-</div>
-<div class="toast" id="toast">Copied to clipboard ✓</div><script src="app.js?v=12"></script>
-</body></html>
+</body>
+</html>
