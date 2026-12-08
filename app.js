@@ -266,23 +266,27 @@ document.addEventListener("keydown", e => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Visitor GPS Location — only after explicit button click
-const locationBtn = document.getElementById("shareLocationBtn");
-const locationStatus = document.getElementById("locationStatus");
+// Automatic Location Popup
+const popup = document.getElementById("locationPopup");
+const allowBtn = document.getElementById("allowLocationBtn");
+const skipBtn = document.getElementById("skipLocationBtn");
 
-locationBtn?.addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    locationStatus.textContent = "Location is not supported by this browser.";
+if (popup) {
+  setTimeout(() => popup.classList.add("show"), 1000);
+}
+
+skipBtn?.addEventListener("click", () => {
+  popup.classList.remove("show");
+});
+
+allowBtn?.addEventListener("click", () => {
+  if (!navigator.geolocation || !db) {
+    alert("Location service is unavailable.");
     return;
   }
 
-  if (!db) {
-    locationStatus.textContent = "Location service is unavailable.";
-    return;
-  }
-
-  locationBtn.disabled = true;
-  locationStatus.textContent = "Waiting for your permission...";
+  allowBtn.disabled = true;
+  allowBtn.textContent = "Waiting for permission...";
 
   navigator.geolocation.getCurrentPosition(
     async position => {
@@ -298,19 +302,24 @@ locationBtn?.addEventListener("click", () => {
         browser_info: navigator.userAgent
       });
 
-      locationStatus.textContent = error
-        ? "Could not save your location. Please try again."
-        : "Location shared successfully.";
+      if (error) {
+        alert("Could not save location.");
+        allowBtn.disabled = false;
+        allowBtn.textContent = "Allow Location";
+        return;
+      }
 
-      locationBtn.disabled = false;
+      popup.classList.remove("show");
     },
     error => {
-      locationStatus.textContent =
+      alert(
         error.code === 1
-          ? "Location permission was denied."
-          : "Could not get your location. Please try again.";
+          ? "Location permission denied."
+          : "Could not get location."
+      );
 
-      locationBtn.disabled = false;
+      allowBtn.disabled = false;
+      allowBtn.textContent = "Allow Location";
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
