@@ -1,4 +1,4 @@
-
+alert("ADMIN JS VERSION 5 LOADED");
 const c = window.PROMPTORA_CONFIG || {};
 const ready =
   c.SUPABASE_URL?.startsWith("https://") &&
