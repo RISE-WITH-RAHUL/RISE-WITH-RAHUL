@@ -295,7 +295,27 @@ document.addEventListener("click", function (event) {
 
 
 
-  
+<script>
+document.addEventListener("pointermove", function(e) {
+  const btn = e.target.closest(
+    ".copy-btn, #shareLocationBtn, #allowLocationBtn, #skipLocationBtn, .preview-close, .admin-link, .chip"
+  );
+
+  if (!btn) return;
+
+  const rect = btn.getBoundingClientRect();
+
+  btn.style.setProperty(
+    "--light-x",
+    `${e.clientX - rect.left}px`
+  );
+
+  btn.style.setProperty(
+    "--light-y",
+    `${e.clientY - rect.top}px`
+  );
+});
+</script>  
     
 </body>
 </html>
