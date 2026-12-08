@@ -9,13 +9,15 @@ const visitorId = localStorage.getItem("rr_visitor_id") ||
     return id;
   })();
 
+
 async function trackEvent(eventType, promptId = null) {
   if (!db) return;
 
   const { error } = await db.from("analytics_events").insert({
     event_type: eventType,
     visitor_id: visitorId,
-    prompt_id: promptId ? String(promptId) : null
+    prompt_id: promptId ? String(promptId) : null,
+    created_at: new Date().toISOString()
   });
 
   if (error) console.warn("Analytics error:", error);
@@ -25,6 +27,7 @@ if (!sessionStorage.getItem("rr_page_view_tracked")) {
   trackEvent("page_view");
   sessionStorage.setItem("rr_page_view_tracked", "yes");
 }
+
 
 const samples=[
 {id:"demo1",title:"Golden hour portrait",category:"Portrait",image_url:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900",prompt:"Ultra-realistic editorial portrait of a young person in warm golden-hour sunlight, natural skin texture, soft cinematic shadows, 85mm lens, shallow depth of field, premium fashion photography, highly detailed."},
