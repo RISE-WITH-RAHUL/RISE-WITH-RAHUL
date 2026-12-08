@@ -363,6 +363,11 @@ async function loadVisitHistory() {
       placeholder="Search by Visitor ID..."
       style="width:100%;padding:13px;margin-bottom:15px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
     />
+    <input
+  type="date"
+  id="visitHistoryDate"
+  style="width:100%;padding:13px;margin-bottom:15px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
+/>
     <div id="visitHistoryResults">Loading visit history...</div>
   `;
 
