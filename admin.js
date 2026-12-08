@@ -13,7 +13,7 @@ const $ = id => document.getElementById(id);
 let editing = null;
 
 function msg(id, s) {
-  $(id).textContent = s;
+  if ($(id)) $(id).textContent = s;
 }
 
 function esc(s = "") {
@@ -27,15 +27,17 @@ function esc(s = "") {
 }
 
 function toast(s) {
+  if (!$("toast")) {
+    alert(s);
+    return;
+  }
   $("toast").textContent = s;
   $("toast").classList.add("show");
   setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
 
-// Bangladesh time formatter
 function formatDhaka(date) {
   if (!date) return "Time unavailable";
-
   const d = new Date(date);
   if (isNaN(d.getTime())) return "Invalid date";
 
@@ -51,14 +53,15 @@ function formatDhaka(date) {
   }).format(d);
 }
 
+// Dashboard
 function showDashboard() {
   $("loginPanel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("logout").classList.remove("hidden");
 
+  showVisitorCenterHome();
   loadList();
   loadAnalytics();
-  loadVisitorLocations();
 }
 
 function showLogin() {
@@ -74,7 +77,6 @@ async function init() {
   }
 
   const { data } = await client.auth.getSession();
-
   if (data.session) showDashboard();
 }
 
@@ -291,138 +293,239 @@ async function loadAnalytics() {
     : "<p>No prompt copies yet.</p>";
 }
 
-// Visitor history and GPS locations
-async function loadVisitorLocations() {
+// Visitor Center navigation
+function showVisitorCenterHome() {
+  $("visitorCenterHome")?.classList.remove("hidden");
+  $("visitHistoryView")?.classList.add("hidden");
+  $("gpsLocationsView")?.classList.add("hidden");
+}
+
+function openVisitHistory() {
+  $("visitorCenterHome")?.classList.add("hidden");
+  $("visitHistoryView")?.classList.remove("hidden");
+  $("gpsLocationsView")?.classList.add("hidden");
+  loadVisitHistory();
+}
+
+function openGPSLocations() {
+  $("visitorCenterHome")?.classList.add("hidden");
+  $("visitHistoryView")?.classList.add("hidden");
+  $("gpsLocationsView")?.classList.remove("hidden");
+  loadGPSLocations();
+}
+
+$("openVisitHistory")?.addEventListener("click", openVisitHistory);
+$("openGPSLocations")?.addEventListener("click", openGPSLocations);
+$("backFromHistory")?.addEventListener("click", showVisitorCenterHome);
+$("backFromGPS")?.addEventListener("click", showVisitorCenterHome);
+
+// Add Clear All buttons to the two visitor pages
+function addClearButton(listId, buttonId, label, handler) {
+  const list = $(listId);
+  if (!list || $(buttonId)) return;
+
+  list.insertAdjacentHTML("beforebegin", `
+    <button id="${buttonId}" class="mini-btn danger"
+      style="margin:12px 0 18px">
+      ${label}
+    </button>
+  `);
+
+  $(buttonId).addEventListener("click", handler);
+}
+
+addClearButton(
+  "visitHistoryList",
+  "clearVisitHistory",
+  "Clear All Visit History",
+  clearVisitHistory
+);
+
+addClearButton(
+  "visitorLocationList",
+  "clearGPSHistory",
+  "Clear All GPS History",
+  clearGPSHistory
+);
+
+// Website Visit History
+async function loadVisitHistory() {
+  const box = $("visitHistoryList");
+  if (!box) return;
+
+  box.innerHTML = "<p>Loading visit history...</p>";
+
+  const { data, error } = await client
+    .from("analytics_events")
+    .select("id, visitor_id, created_at")
+    .eq("event_type", "page_view")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    box.innerHTML = `<p class="rr-error">${esc(error.message)}</p>`;
+    return;
+  }
+
+  if (!data.length) {
+    box.innerHTML = "<p>No website visits recorded yet.</p>";
+    return;
+  }
+
+  box.innerHTML = data.map(v => `
+    <div class="rr-visitor-card">
+      <strong>👤 Visitor: ${esc(v.visitor_id || "Unknown")}</strong>
+      <small class="rr-time">🕒 ${esc(formatDhaka(v.created_at))}</small>
+      <small>Event: Website page visit</small>
+      <button class="mini-btn danger"
+        data-delete-visit="${esc(v.id)}">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+// GPS Location History
+async function loadGPSLocations() {
   const box = $("visitorLocationList");
-  if (!box || !client) return;
+  if (!box) return;
 
-  box.innerHTML = "<p>Loading visitor history...</p>";
+  box.innerHTML = "<p>Loading GPS locations...</p>";
 
-  const [visitResult, locationResult] = await Promise.all([
-    client.from("analytics_events")
-      .select("event_type, visitor_id, created_at")
-      .eq("event_type", "page_view")
-      .order("created_at", { ascending: false })
-      .limit(100),
+  const { data, error } = await client
+    .from("visitor_locations")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
 
-    client.from("visitor_locations")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100)
-  ]);
+  if (error) {
+    box.innerHTML = `<p class="rr-error">${esc(error.message)}</p>`;
+    return;
+  }
 
-  const visits = visitResult.data || [];
-  const locations = locationResult.data || [];
+  if (!data.length) {
+    box.innerHTML = "<p>No visitor locations shared yet.</p>";
+    return;
+  }
 
-  let html = `
-    <style>
-      .rr-section-title {
-        font-size: 18px;
-        font-weight: 800;
-        margin: 24px 0 14px;
-      }
-      .rr-visitor-card {
-        background: rgba(255,255,255,.055);
-        border: 1px solid rgba(255,255,255,.12);
-        border-radius: 15px;
-        padding: 15px;
-        margin-bottom: 12px;
-        overflow: hidden;
-      }
-      .rr-visitor-card strong {
-        display: block;
-        overflow-wrap: anywhere;
-        margin-bottom: 8px;
-      }
-      .rr-visitor-card small {
-        display: block;
-        color: #a5aab5;
-        margin-top: 6px;
-        overflow-wrap: anywhere;
-      }
-      .rr-time {
-        color: #8bd5b5 !important;
-        font-weight: 700;
-      }
-      .rr-map-link {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 9px 13px;
-        border-radius: 9px;
-        background: rgba(75,190,145,.14);
-        color: #83e3bb;
-        text-decoration: none;
-        font-weight: 700;
-      }
-      .rr-error {
-        color: #ff9b9b;
-        font-size: 13px;
-      }
-    </style>
+  box.innerHTML = data.map(v => {
+    const valid =
+      Number.isFinite(Number(v.latitude)) &&
+      Number.isFinite(Number(v.longitude));
 
-    <div class="rr-section-title">🕒 Website Visit History</div>
-    <p style="color:#999;font-size:12px;margin-bottom:12px">
-      All times are Bangladesh Standard Time (UTC+6).
-    </p>
-  `;
+    const mapUrl = valid
+      ? `https://www.google.com/maps?q=${encodeURIComponent(v.latitude)},${encodeURIComponent(v.longitude)}`
+      : "";
 
-  if (visitResult.error) {
-    html += `<p class="rr-error">Visit history error: ${esc(visitResult.error.message)}</p>`;
-  } else if (!visits.length) {
-    html += `<p>No website visits recorded yet.</p>`;
-  } else {
-    html += visits.map(v => `
+    return `
       <div class="rr-visitor-card">
-        <strong>👤 Visitor: ${esc(v.visitor_id || "Unknown")}</strong>
+        <strong>📍 Visitor: ${esc(v.visitor_id || "Unknown")}</strong>
         <small class="rr-time">🕒 ${esc(formatDhaka(v.created_at))}</small>
-        <small>Event: Website page visit</small>
+        <small>Latitude: ${esc(v.latitude)}</small>
+        <small>Longitude: ${esc(v.longitude)}</small>
+        <small>GPS Accuracy: ${esc(v.accuracy_m)} meters</small>
+        <small>Device: ${esc(v.device_info || "Unavailable")}</small>
+        ${valid ? `
+          <a class="rr-map-link"
+             href="${mapUrl}"
+             target="_blank"
+             rel="noopener noreferrer">
+            🗺️ Open Google Maps ↗
+          </a>
+        ` : ""}
+        <button class="mini-btn danger"
+          data-delete-gps="${esc(v.id)}">
+          Delete
+        </button>
       </div>
-    `).join("");
+    `;
+  }).join("");
+}
+
+// Individual delete actions
+$("visitHistoryList")?.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-delete-visit]");
+  if (!btn) return;
+
+  if (!confirm("এই Visit History রেকর্ডটি মুছে ফেলবে?")) return;
+
+  const { error } = await client
+    .from("analytics_events")
+    .delete()
+    .eq("id", btn.dataset.deleteVisit)
+    .eq("event_type", "page_view");
+
+  if (error) {
+    toast("Delete failed: " + error.message);
+    return;
   }
 
-  html += `
-    <div class="rr-section-title">📍 Visitor GPS Locations</div>
-    <p style="color:#999;font-size:12px;margin-bottom:12px">
-      Only visitors who have explicitly shared their location appear here.
-    </p>
-  `;
+  toast("Visit record deleted");
+  loadVisitHistory();
+  loadAnalytics();
+});
 
-  if (locationResult.error) {
-    html += `<p class="rr-error">Location error: ${esc(locationResult.error.message)}</p>`;
-  } else if (!locations.length) {
-    html += `<p>No visitor locations shared yet.</p>`;
-  } else {
-    html += locations.map(v => {
-      const valid =
-        Number.isFinite(Number(v.latitude)) &&
-        Number.isFinite(Number(v.longitude));
+$("visitorLocationList")?.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-delete-gps]");
+  if (!btn) return;
 
-      const mapUrl = valid
-        ? `https://www.google.com/maps?q=${encodeURIComponent(v.latitude)},${encodeURIComponent(v.longitude)}`
-        : "";
+  if (!confirm("এই GPS রেকর্ডটি মুছে ফেলবে?")) return;
 
-      return `
-        <div class="rr-visitor-card">
-          <strong>📍 Visitor: ${esc(v.visitor_id)}</strong>
-          <small class="rr-time">🕒 ${esc(formatDhaka(v.created_at))}</small>
-          <small>Latitude: ${esc(v.latitude)}</small>
-          <small>Longitude: ${esc(v.longitude)}</small>
-          <small>GPS Accuracy: ${esc(v.accuracy_m)} meters</small>
-          <small>Device: ${esc(v.device_info || "Unavailable")}</small>
-          ${valid ? `
-            <a class="rr-map-link"
-               href="${mapUrl}"
-               target="_blank"
-               rel="noopener noreferrer">
-              🗺️ Open Google Maps ↗
-            </a>
-          ` : ""}
-        </div>
-      `;
-    }).join("");
+  const { error } = await client
+    .from("visitor_locations")
+    .delete()
+    .eq("id", btn.dataset.deleteGps);
+
+  if (error) {
+    toast("Delete failed: " + error.message);
+    return;
   }
 
-  box.innerHTML = html;
+  toast("GPS record deleted");
+  loadGPSLocations();
+});
+
+// Clear all visit history
+async function clearVisitHistory() {
+  if (!confirm("সতর্কতা! সব Website Visit History স্থায়ীভাবে মুছে ফেলবে?")) {
+    return;
+  }
+
+  const { error } = await client
+    .from("analytics_events")
+    .delete()
+    .eq("event_type", "page_view")
+    .not("id", "is", null);
+
+  if (error) {
+    toast("Delete failed: " + error.message);
+    return;
+  }
+
+  toast("All visit history deleted");
+  loadVisitHistory();
+  loadAnalytics();
+}
+
+// Clear all GPS history
+async function clearGPSHistory() {
+  if (!confirm("সতর্কতা! সব GPS Location History স্থায়ীভাবে মুছে ফেলবে?")) {
+    return;
+  }
+
+  const { error } = await client
+    .from("visitor_locations")
+    .delete()
+    .not("id", "is", null);
+
+  if (error) {
+    toast("Delete failed: " + error.message);
+    return;
+  }
+
+  toast("All GPS history deleted");
+  loadGPSLocations();
 }
 
 init();
+  
