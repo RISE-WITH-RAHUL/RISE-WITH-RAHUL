@@ -246,6 +246,7 @@
   <script src="app.js?v=13"></script>
 
 
+
 <script>
 document.addEventListener("click", function (event) {
   const button = event.target.closest(
@@ -256,36 +257,42 @@ document.addEventListener("click", function (event) {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const rect = button.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
+  const x = event.clientX;
+  const y = event.clientY;
 
   const ripple = document.createElement("span");
   ripple.className = "liquid-ripple";
   ripple.style.setProperty("--click-x", `${x}px`);
   ripple.style.setProperty("--click-y", `${y}px`);
-  button.appendChild(ripple);
+
+  document.body.appendChild(ripple);
 
   for (let i = 0; i < 8; i++) {
     const drop = document.createElement("span");
     drop.className = "liquid-drop";
 
     const angle = Math.PI * 2 * i / 8 + Math.random() * .35;
-    const distance = 18 + Math.random() * 28;
+    const distance = 25 + Math.random() * 40;
 
     drop.style.setProperty("--click-x", `${x}px`);
     drop.style.setProperty("--click-y", `${y}px`);
     drop.style.setProperty("--drop-x", `${Math.cos(angle) * distance}px`);
     drop.style.setProperty("--drop-y", `${Math.sin(angle) * distance}px`);
-    drop.style.setProperty("--drop-size", `${4 + Math.random() * 5}px`);
+    drop.style.setProperty("--drop-size", `${5 + Math.random() * 6}px`);
 
-    button.appendChild(drop);
-    drop.addEventListener("animationend", () => drop.remove(), { once: true });
+    document.body.appendChild(drop);
+
+    drop.addEventListener("animationend", () => drop.remove(), {
+      once: true
+    });
   }
 
-  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  ripple.addEventListener("animationend", () => ripple.remove(), {
+    once: true
+  });
 });
 </script>
+
 
     
 </body>
