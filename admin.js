@@ -4,7 +4,7 @@ function msg(id,s){$(id).textContent=s}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
 function showDashboard(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");loadList();
-loadAnalytics();}
+loadAnalytics();loadVisitorLocations();}
 function showLogin(){ $("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden")}
 async function init(){if(!client){msg("loginMsg","Setup required: add your Supabase URL and anon key in config.js, then reload.");return}const {data}=await client.auth.getSession();if(data.session)showDashboard()}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!client)return;msg("loginMsg","Signing in…");const {error}=await client.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){msg("loginMsg",error.message);return}msg("loginMsg","");showDashboard()});
