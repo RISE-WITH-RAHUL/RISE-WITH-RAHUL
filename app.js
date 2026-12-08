@@ -266,4 +266,53 @@ document.addEventListener("keydown", e => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// Visitor GPS Location — only after explicit button click
+const locationBtn = document.getElementById("shareLocationBtn");
+const locationStatus = document.getElementById("locationStatus");
+
+locationBtn?.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    locationStatus.textContent = "Location is not supported by this browser.";
+    return;
+  }
+
+  if (!db) {
+    locationStatus.textContent = "Location service is unavailable.";
+    return;
+  }
+
+  locationBtn.disabled = true;
+  locationStatus.textContent = "Waiting for your permission...";
+
+  navigator.geolocation.getCurrentPosition(
+    async position => {
+      const { latitude, longitude, accuracy } = position.coords;
+
+      const { error } = await db.from("visitor_locations").insert({
+        visitor_id: visitorId,
+        permission_status: "allowed",
+        latitude,
+        longitude,
+        accuracy_m: accuracy,
+        device_info: navigator.userAgent,
+        browser_info: navigator.userAgent
+      });
+
+      locationStatus.textContent = error
+        ? "Could not save your location. Please try again."
+        : "Location shared successfully.";
+
+      locationBtn.disabled = false;
+    },
+    error => {
+      locationStatus.textContent =
+        error.code === 1
+          ? "Location permission was denied."
+          : "Could not get your location. Please try again.";
+
+      locationBtn.disabled = false;
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+});
 load();
