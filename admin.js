@@ -471,10 +471,21 @@ $("visitorLocationList")?.addEventListener("click", async e => {
 
   if (!confirm("এই GPS রেকর্ডটি মুছে ফেলবে?")) return;
 
-  const { error } = await client
+  const { data, error } = await client
     .from("visitor_locations")
     .delete()
-    .eq("id", btn.dataset.deleteGps);
+    .eq("id", btn.dataset.deleteGps)
+    .select("id");
+
+if (error) {
+  toast("Delete failed: " + error.message);
+  return;
+}
+
+if (!data || data.length === 0) {
+  toast("No record deleted. Check Admin permission.");
+  return;
+}
 
   if (error) {
     toast("Delete failed: " + error.message);
