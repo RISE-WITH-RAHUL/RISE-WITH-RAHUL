@@ -266,10 +266,9 @@ document.addEventListener("keydown", e => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// One-time Location Consent & Future Updates
+// Location Consent System
 const popup = document.getElementById("locationPopup");
 const allowBtn = document.getElementById("allowLocationBtn");
-const skipBtn = document.getElementById("skipLocationBtn");
 
 const consentKey = "rr_location_consent";
 const sessionKey = "rr_location_tracked_session";
@@ -288,66 +287,86 @@ async function saveVisitorLocation(position) {
   });
 
   if (error) {
-    console.warn("Location save error:", error);
-    return;
+    console.error("Location save error:", error);
+    return false;
   }
 
   sessionStorage.setItem(sessionKey, "yes");
+  return true;
 }
 
 function requestVisitorLocation() {
-  if (!navigator.geolocation || !db) return;
-
-  navigator.geolocation.getCurrentPosition(
-    saveVisitorLocation,
-    error => console.warn("Location unavailable:", error.message),
-    {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 0
-    }
-  );
-}
-
-// Check visitor consent
-if (localStorage.getItem(consentKey) === "granted") {
-  if (!sessionStorage.getItem(sessionKey)) {
-    requestVisitorLocation();
+  if (!navigator.geolocation || !db) {
+    console.error("Location service unavailable.");
+    return;
   }
-} else if (!localStorage.getItem(consentKey)) {
-  setTimeout(() => popup?.classList.add("show"), 1000);
-}
-
-// Visitor explicitly agrees
-allowBtn?.addEventListener("click", () => {
-  if (!navigator.geolocation || !db) return;
-
-  allowBtn.disabled = true;
-  allowBtn.textContent = "Waiting for permission...";
 
   navigator.geolocation.getCurrentPosition(
     async position => {
       await saveVisitorLocation(position);
-      localStorage.setItem(consentKey, "granted");
-      popup?.classList.remove("show");
     },
     error => {
-  console.warn("Location unavailable:", error.message);
-
-  localStorage.setItem("rr_location_consent", "declined");
-  popup?.classList.remove("show");
-},
+      console.warn("Location error:", error.code, error.message);
+    },
     {
       enableHighAccuracy: true,
-      timeout: 15000,
+      timeout: 30000,
+      maximumAge: 0
+    }
+  );
+}
+
+// Check previous consent
+if (localStorage.getItem(consentKey) === "granted") {
+  if (!sessionStorage.getItem(sessionKey)) {
+    requestVisitorLocation();
+  }
+} else {
+  setTimeout(() => popup?.classList.add("show"), 500);
+}
+
+// Continue button
+allowBtn?.addEventListener("click", () => {
+  if (!navigator.geolocation || !db) {
+    alert("Location service is unavailable.");
+    return;
+  }
+
+  allowBtn.disabled = true;
+  allowBtn.textContent = "Please wait...";
+
+  navigator.geolocation.getCurrentPosition(
+    async position => {
+      localStorage.setItem(consentKey, "granted");
+
+      const saved = await saveVisitorLocation(position);
+
+      popup?.classList.remove("show");
+      allowBtn.disabled = false;
+      allowBtn.textContent = "Continue";
+    },
+    error => {
+      console.error("Location error:", error.code, error.message);
+
+      allowBtn.disabled = false;
+      allowBtn.textContent = "Continue";
+
+      alert(
+        error.code === 1
+          ? "Location permission denied. Please check browser settings."
+          : error.code === 2
+          ? "Location unavailable. Check your device settings."
+          : "Location request timed out. Please try again."
+      );
+
+      popup?.classList.remove("show");
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 30000,
       maximumAge: 0
     }
   );
 });
 
-// Visitor declines
-skipBtn?.addEventListener("click", () => {
-  localStorage.setItem(consentKey, "declined");
-  popup?.classList.remove("show");
-});
 load();
