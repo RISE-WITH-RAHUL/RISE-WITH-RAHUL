@@ -449,11 +449,26 @@ $("visitHistoryList")?.addEventListener("click", async e => {
 
   if (!confirm("এই Visit History রেকর্ডটি মুছে ফেলবে?")) return;
 
-  const { error } = await client
-    .from("analytics_events")
-    .delete()
-    .eq("id", btn.dataset.deleteVisit)
-    .eq("event_type", "page_view");
+  const { data, error } = await client
+  .from("analytics_events")
+  .delete()
+  .eq("id", btn.dataset.deleteVisit)
+  .eq("event_type", "page_view")
+  .select("id");
+
+if (error) {
+  toast("Delete failed: " + error.message);
+  return;
+}
+
+if (!data || data.length === 0) {
+  toast("No record deleted. Check Admin permission.");
+  return;
+}
+
+toast("Visit record deleted");
+loadVisitHistory();
+loadAnalytics();
 
   if (error) {
     toast("Delete failed: " + error.message);
