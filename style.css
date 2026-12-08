@@ -1541,14 +1541,3 @@ button:focus-visible,
     inset 0 3px 8px rgba(0,0,0,.18),
     0 2px 8px rgba(0,0,0,.12);
 }
-
-.copy-btn > *,
-.chip > * {
-  position: relative;
-  z-index: 1;
-}
-.copy-btn {
-  background: red !important;
-  color: white !important;
-  border: 3px solid yellow !important;
-}
