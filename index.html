@@ -250,8 +250,8 @@
 <script>
 document.addEventListener("click", function (event) {
   const button = event.target.closest(
-    "button, .chip, .topbar nav a"
-  );
+  "a, button, [role='button'], [onclick], [tabindex]:not([tabindex='-1']), input[type='button'], input[type='submit'], summary"
+);
 
   if (!button) return;
 
