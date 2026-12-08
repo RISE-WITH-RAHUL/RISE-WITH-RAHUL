@@ -57,4 +57,41 @@ async function loadAnalytics() {
       ).join("")
     : "<p>No prompt copies yet.</p>";
 }
+async function loadVisitorLocations() {
+  const box = $("visitorLocationList");
+  if (!box || !client) return;
+
+  box.textContent = "Loading visitor locations...";
+
+  const { data, error } = await client
+    .from("visitor_locations")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Location error: " + error.message;
+    return;
+  }
+
+  if (!data || !data.length) {
+    box.textContent = "No visitor locations shared yet.";
+    return;
+  }
+
+  box.innerHTML = data.map(v => `
+    <div class="admin-row">
+      <div class="admin-row-info">
+        <strong>Visitor: ${esc(v.visitor_id)}</strong>
+        <small>Latitude: ${esc(v.latitude)} | Longitude: ${esc(v.longitude)}</small>
+        <small>Accuracy: ${esc(v.accuracy_m)} meters</small>
+        <small>Device: ${esc(v.device_info)}</small>
+        <small>Date: ${esc(v.created_at)}</small>
+        <a href="https://www.google.com/maps?q=${encodeURIComponent(v.latitude)},${encodeURIComponent(v.longitude)}"
+           target="_blank" rel="noopener noreferrer">
+          View on Google Maps ↗
+        </a>
+      </div>
+    </div>
+  `).join("");
+}
 init();
