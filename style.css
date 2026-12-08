@@ -1691,3 +1691,42 @@ button:focus-visible,
 .chip:active {
   transform: scale(.96);
 }
+/* DYNAMIC iOS-STYLE GLASS REFLECTION */
+
+.copy-btn::before,
+#shareLocationBtn::before,
+#allowLocationBtn::before,
+#skipLocationBtn::before,
+.preview-close::before,
+.topbar nav .admin-link::before,
+.chip::before {
+  background:
+    radial-gradient(
+      circle at var(--light-x, 50%) var(--light-y, 50%),
+      rgba(255,255,255,.65),
+      rgba(255,255,255,.12) 28%,
+      transparent 65%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255,255,255,.3) 48%,
+      transparent 75%
+    );
+
+  opacity: .9;
+  transition: opacity .3s ease;
+}
+
+.copy-btn,
+#shareLocationBtn,
+#allowLocationBtn,
+#skipLocationBtn,
+.preview-close,
+.topbar nav .admin-link,
+.chip {
+  transition:
+    transform 650ms cubic-bezier(.16, 1.2, .3, 1),
+    box-shadow .4s ease,
+    filter .4s ease;
+}
