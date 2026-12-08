@@ -31,6 +31,22 @@
   <h3 style="margin-top:24px">Most Copied Prompts</h3>
   <div id="mostCopied">Loading analytics...</div>
 </div>
+  <div class="panel" id="visitorLocationPanel"
+     style="margin-bottom:24px;padding:24px">
+
+  <div class="panel-heading">
+    <div>
+      <h2>📍 Visitor Location</h2>
+      <p>Locations shared by visitors with permission.</p>
+    </div>
+    <span class="live-pill">● GPS DATA</span>
+  </div>
+
+  <div id="visitorLocationList">
+    Loading visitor locations...
+  </div>
+
+  </div>
   <div class="panel editor-panel"><div class="panel-heading"><div><h2 id="formTitle">Add a new prompt</h2><p>Fill in the details, then publish.</p></div><span class="live-pill">● LIVE CONTENT</span></div>
 <form id="promptForm" class="form-grid"><input type="hidden" id="promptId"><label class="wide">Prompt title<input id="title" required maxlength="90" placeholder="e.g. Golden hour cinematic portrait"></label><label>Category<select id="category"><option>Portrait</option><option>Cinematic</option><option>Fashion</option><option>Fantasy</option><option>Nature</option><option>Architecture</option><option>Other</option></select></label><label>Image URL<input id="imageUrl" placeholder="https://…"></label><label class="wide">Or upload image<input id="imageFile" type="file" accept="image/*"><small>Uploads to Supabase Storage. Image URL is optional if you upload a file.</small></label><label class="wide">AI generation prompt<textarea id="prompt" required rows="6" placeholder="Write the complete image generation prompt…"></textarea></label><div class="wide form-actions"><button class="btn primary" id="saveBtn">Publish prompt ↗</button><button type="button" id="cancelEdit" class="btn secondary hidden">Cancel edit</button><span id="saveMsg" class="message"></span></div></form></div>
 <div class="panel list-panel"><div class="panel-heading"><div><h2>Your prompts</h2><p>Edit or remove published content.</p></div></div><div id="adminList" class="admin-list"></div></div></section>
