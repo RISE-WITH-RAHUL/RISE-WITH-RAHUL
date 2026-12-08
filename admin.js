@@ -1,3 +1,4 @@
+alert("ADMIN JS IS WORKING");
 console.log("ADMIN JS VERSION 6 LOADED");
 const c = window.PROMPTORA_CONFIG || {};
 const ready =
