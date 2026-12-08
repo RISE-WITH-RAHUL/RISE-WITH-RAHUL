@@ -1547,3 +1547,8 @@ button:focus-visible,
   position: relative;
   z-index: 1;
 }
+.copy-btn {
+  background: red !important;
+  color: white !important;
+  border: 3px solid yellow !important;
+}
