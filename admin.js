@@ -352,6 +352,7 @@ addClearButton(
 // Website Visit History
 let visitHistoryData = [];
 
+
 async function loadVisitHistory() {
   const box = $("visitHistoryList");
   if (!box) return;
@@ -361,13 +362,15 @@ async function loadVisitHistory() {
       type="search"
       id="visitHistorySearch"
       placeholder="Search by Visitor ID..."
+      style="width:100%;padding:13px;margin-bottom:12px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
+    />
+
+    <input
+      type="date"
+      id="visitHistoryDate"
       style="width:100%;padding:13px;margin-bottom:15px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
     />
-    <input
-  type="date"
-  id="visitHistoryDate"
-  style="width:100%;padding:13px;margin-bottom:15px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
-/>
+
     <div id="visitHistoryResults">Loading visit history...</div>
   `;
 
@@ -384,6 +387,51 @@ async function loadVisitHistory() {
     results.innerHTML = `<p class="rr-error">${esc(error.message)}</p>`;
     return;
   }
+
+  visitHistoryData = data || [];
+
+  const searchInput = $("visitHistorySearch");
+  const dateInput = $("visitHistoryDate");
+
+  function applyVisitFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    const selectedDate = dateInput.value;
+
+    const filtered = visitHistoryData.filter(v => {
+      const visitorMatches = String(v.visitor_id || "")
+        .toLowerCase()
+        .includes(query);
+
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Dhaka",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date(v.created_at));
+
+      const dateParts = {};
+      parts.forEach(part => {
+        dateParts[part.type] = part.value;
+      });
+
+      const dhakaDate =
+        `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+
+      const dateMatches =
+        !selectedDate || dhakaDate === selectedDate;
+
+      return visitorMatches && dateMatches;
+    });
+
+    renderVisitHistory(filtered);
+  }
+
+  searchInput.addEventListener("input", applyVisitFilters);
+  dateInput.addEventListener("change", applyVisitFilters);
+
+  applyVisitFilters();
+}
+
 
   visitHistoryData = data || [];
   renderVisitHistory(visitHistoryData);
