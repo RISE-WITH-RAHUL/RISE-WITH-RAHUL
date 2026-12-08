@@ -1401,78 +1401,63 @@ button:focus-visible,
    INTERACTIVE LIQUID SPLASH EFFECT
    ===================================== */
 
+
+/* LIQUID SPLASH OVERLAY */
+
+.liquid-ripple,
+.liquid-drop {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999999;
+  transform: translate(-50%, -50%);
+}
+
 .liquid-ripple {
-  position: absolute;
   left: var(--click-x);
   top: var(--click-y);
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(255,255,255,.9);
+  border: 2px solid rgba(255,255,255,.95);
   border-radius: 50%;
-  pointer-events: none;
-  z-index: 5;
-  transform: translate(-50%, -50%);
+  box-shadow: 0 0 15px rgba(255,255,255,.5);
   animation: liquid-ripple .75s ease-out forwards;
-  box-shadow: 0 0 12px rgba(255,255,255,.35);
 }
 
 @keyframes liquid-ripple {
-  0% {
-    width: 12px;
-    height: 12px;
-    opacity: .95;
-  }
-  70% {
-    opacity: .55;
-  }
-  100% {
-    width: 180px;
-    height: 180px;
-    opacity: 0;
-  }
+  0% { width: 12px; height: 12px; opacity: 1; }
+  100% { width: 180px; height: 180px; opacity: 0; }
 }
 
 .liquid-drop {
-  position: absolute;
   left: var(--click-x);
   top: var(--click-y);
   width: var(--drop-size, 6px);
   height: var(--drop-size, 6px);
   border-radius: 50%;
-  pointer-events: none;
-  z-index: 6;
-
   background: radial-gradient(
     circle at 30% 25%,
-    rgba(255,255,255,.95),
-    rgba(190,225,255,.45) 45%,
-    rgba(255,255,255,.08) 75%
+    #fff,
+    rgba(190,225,255,.65) 45%,
+    rgba(255,255,255,.08) 80%
   );
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.8),
-    0 0 7px rgba(255,255,255,.25);
-
-  animation: liquid-drop .65s cubic-bezier(.15,.75,.35,1) forwards;
+  box-shadow: 0 0 9px rgba(255,255,255,.5);
+  animation: liquid-drop .65s ease-out forwards;
 }
 
 @keyframes liquid-drop {
   0% {
-    transform: translate(-50%, -50%) scale(.3);
+    transform: translate(-50%,-50%) scale(.4);
     opacity: 1;
   }
-  65% {
-    opacity: .9;
-  }
   100% {
-    transform:
-      translate(
-        calc(-50% + var(--drop-x)),
-        calc(-50% + var(--drop-y))
-      ) scale(.1);
+    transform: translate(
+      calc(-50% + var(--drop-x)),
+      calc(-50% + var(--drop-y))
+    ) scale(.1);
     opacity: 0;
   }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   .liquid-ripple,
