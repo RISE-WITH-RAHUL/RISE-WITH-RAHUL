@@ -348,12 +348,23 @@ addClearButton(
   clearGPSHistory
 );
 
+
 // Website Visit History
+let visitHistoryData = [];
+
 async function loadVisitHistory() {
   const box = $("visitHistoryList");
   if (!box) return;
 
-  box.innerHTML = "<p>Loading visit history...</p>";
+  box.innerHTML = `
+    <input
+      type="search"
+      id="visitHistorySearch"
+      placeholder="Search by Visitor ID..."
+      style="width:100%;padding:13px;margin-bottom:15px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit;"
+    />
+    <div id="visitHistoryResults">Loading visit history...</div>
+  `;
 
   const { data, error } = await client
     .from("analytics_events")
@@ -362,17 +373,39 @@ async function loadVisitHistory() {
     .order("created_at", { ascending: false })
     .limit(100);
 
+  const results = $("visitHistoryResults");
+
   if (error) {
-    box.innerHTML = `<p class="rr-error">${esc(error.message)}</p>`;
+    results.innerHTML = `<p class="rr-error">${esc(error.message)}</p>`;
     return;
   }
 
-  if (!data.length) {
-    box.innerHTML = "<p>No website visits recorded yet.</p>";
+  visitHistoryData = data || [];
+  renderVisitHistory(visitHistoryData);
+
+  $("visitHistorySearch").addEventListener("input", e => {
+    const query = e.target.value.trim().toLowerCase();
+
+    const filtered = visitHistoryData.filter(v =>
+      String(v.visitor_id || "")
+        .toLowerCase()
+        .includes(query)
+    );
+
+    renderVisitHistory(filtered);
+  });
+}
+
+function renderVisitHistory(records) {
+  const results = $("visitHistoryResults");
+  if (!results) return;
+
+  if (!records.length) {
+    results.innerHTML = "<p>No matching visit records found.</p>";
     return;
   }
 
-  box.innerHTML = data.map(v => `
+  results.innerHTML = records.map(v => `
     <div class="rr-visitor-card">
       <strong>👤 Visitor: ${esc(v.visitor_id || "Unknown")}</strong>
       <small class="rr-time">🕒 ${esc(formatDhaka(v.created_at))}</small>
@@ -384,6 +417,7 @@ async function loadVisitHistory() {
     </div>
   `).join("");
 }
+
 
 // GPS Location History
 async function loadGPSLocations() {
