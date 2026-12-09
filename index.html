@@ -354,8 +354,12 @@ try {
 
   glass.style.background = "transparent";
 
-  alert("LIQUID GLASS ACTIVE | FPS: " +
-    window.liquidGlassTest.fps);
+  setTimeout(() => {
+  console.log(
+    "LIQUID GLASS FPS:",
+    window.liquidGlassTest.fps
+  );
+}, 2000);
 
 } catch (error) {
   alert("LIQUID GLASS ERROR: " + error.message);
