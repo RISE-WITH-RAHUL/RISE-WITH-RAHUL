@@ -317,47 +317,52 @@ document.addEventListener("pointermove", function(e) {
 });
 </script>  
  
+
 <script type="module">
-  try {
-    const { LiquidGlass } = await import(
-      "https://cdn.jsdelivr.net/npm/@ybouane/liquidglass/dist/index.js"
-    );
+try {
+  const { LiquidGlass } = await import(
+    "https://cdn.jsdelivr.net/npm/@ybouane/liquidglass/dist/index.js"
+  );
 
-    await document.fonts.ready;
+  const root = document.querySelector("#categories");
+  const glass = root?.querySelector('[data-cat="All"]');
 
-    const root = document.querySelector("#categories");
-    const glass = root?.querySelector('[data-cat="All"]');
+  if (!root || !glass) throw new Error("Element not found");
 
-    if (!root || !glass) throw new Error("Glass element not found");
+  root.style.position = "relative";
 
-    root.style.position = "relative";
+  glass.dataset.config = JSON.stringify({
+    button: true,
+    blurAmount: 0.15,
+    refraction: 0.9,
+    chromAberration: 0.08,
+    edgeHighlight: 0.4,
+    specular: 0.7,
+    fresnel: 0.9,
+    distortion: 0.12,
+    cornerRadius: 40,
+    zRadius: 18,
+    opacity: 0.85,
+    saturation: 0.2,
+    tintStrength: 0.12
+  });
 
-    glass.dataset.config = JSON.stringify({
-      button: true,
-      blurAmount: 0.18,
-      refraction: 0.9,
-      chromAberration: 0.06,
-      edgeHighlight: 0.3,
-      specular: 0.55,
-      fresnel: 0.8,
-      distortion: 0.08,
-      cornerRadius: 40,
-      zRadius: 18,
-      opacity: 0.98,
-      saturation: 0.2,
-      tintStrength: 0.12
-    });
+  window.liquidGlassTest = await LiquidGlass.init({
+    root,
+    glassElements: [glass]
+  });
 
-    window.liquidGlassTest = await LiquidGlass.init({
-      root,
-      glassElements: [glass]
-    });
+  glass.style.background = "transparent";
 
-    console.log("LIQUID GLASS TEST ACTIVE");
-  } catch (error) {
-    console.error("LIQUID GLASS FAILED:", error);
-  }
+  alert("LIQUID GLASS ACTIVE | FPS: " +
+    window.liquidGlassTest.fps);
+
+} catch (error) {
+  alert("LIQUID GLASS ERROR: " + error.message);
+  console.error(error);
+}
 </script>
+
   
 </body>
 </html>
