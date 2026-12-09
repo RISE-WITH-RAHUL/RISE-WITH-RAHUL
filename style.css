@@ -1730,3 +1730,32 @@ button:focus-visible,
     box-shadow .4s ease,
     filter .4s ease;
 }
+#categories {
+  position: relative;
+  isolation: isolate;
+}
+
+#categories .liquid-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 35px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(100,170,255,.35),
+      rgba(180,120,255,.25),
+      rgba(30,200,220,.25)
+    );
+}
+
+#categories .chip {
+  position: relative;
+  z-index: 1;
+}
+
+#categories .chip[data-cat="All"] {
+  background: transparent !important;
+}
