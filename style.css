@@ -1700,6 +1700,13 @@ button:focus-visible,
 .preview-close::before,
 .topbar nav .admin-link::before,
 .chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+
   background:
     radial-gradient(
       circle at var(--light-x, 50%) var(--light-y, 50%),
@@ -1716,46 +1723,4 @@ button:focus-visible,
 
   opacity: .9;
   transition: opacity .3s ease;
-}
-
-.copy-btn,
-#shareLocationBtn,
-#allowLocationBtn,
-#skipLocationBtn,
-.preview-close,
-.topbar nav .admin-link,
-.chip {
-  transition:
-    transform 650ms cubic-bezier(.16, 1.2, .3, 1),
-    box-shadow .4s ease,
-    filter .4s ease;
-}
-#categories {
-  position: relative;
-  isolation: isolate;
-}
-
-#categories .liquid-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: 35px;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba(100,170,255,.35),
-      rgba(180,120,255,.25),
-      rgba(30,200,220,.25)
-    );
-}
-
-#categories .chip {
-  position: relative;
-  z-index: 1;
-}
-
-#categories .chip[data-cat="All"] {
-  background: transparent !important;
 }
