@@ -146,6 +146,7 @@ async function logoutCurrentAccount(){
  render();return true;
 }
 $("menuSignOut").onclick=logoutCurrentAccount;
+$("copyUserId").onclick=async()=>{try{await navigator.clipboard.writeText(currentUser.id);$("copyUserId").textContent="Copied!";setTimeout(()=>$("copyUserId").textContent="Copy ID",1500)}catch(e){alert("User ID: "+currentUser.id)}};
 function openPurchaseDialog(){
  if(!selected)return;
  $("buyTitle").textContent=selected.title+" — "+money(selected.price??50);
@@ -218,7 +219,7 @@ $("supportSend")?.addEventListener("click",async()=>{
 });
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";
+ $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;
   const [purchaseRes,orderRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false})
