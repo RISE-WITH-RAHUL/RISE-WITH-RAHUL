@@ -196,3 +196,6 @@ button:active,.cta:active{transform:translateY(0)}
 @media(max-width:600px){.reviews-section{padding:18px 14px 60px}.reviews-grid{grid-template-columns:1fr}.customer-review-form{gap:8px}}
 
 .fixed-review-name{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#111a2d;color:#cbd5ef;font-size:13px}.fixed-review-name b{color:#8fdcf4}.fixed-review-name small{margin-left:6px;color:var(--muted);font-size:10px;letter-spacing:0}
+
+/* Unique public username settings */
+.username-settings{margin:14px 0;padding:14px;border:1px solid rgba(150,130,255,.25);border-radius:14px;background:rgba(120,95,255,.07)}.username-settings label{display:block;font-weight:700;margin-bottom:8px}.username-edit{display:flex;gap:8px}.username-edit input{flex:1;min-width:0}.username-settings small{display:block;color:var(--muted,#9aa0b8);margin-top:7px}.username-settings p{margin:6px 0 0}.fixed-review-name{margin:8px 0}
