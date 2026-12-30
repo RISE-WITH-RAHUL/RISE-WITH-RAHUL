@@ -271,3 +271,27 @@ dialog{background:linear-gradient(145deg,#172235,#0d1522);border-color:rgba(217,
 footer{border-top:1px solid rgba(217,184,117,.12);line-height:1.8}.footer-admin{border-color:rgba(217,184,117,.3);background:rgba(217,184,117,.08);color:#e8d3a7}
 @media(max-width:600px){.hero{padding:82px 18px 92px}.hero h1{font-size:clamp(42px,11vw,58px)}#library{padding-left:15px;padding-right:15px}.pbody{padding:16px}}
 @media(prefers-reduced-motion:reduce){.products article,.review-card,button,.cta{transition:none;transform:none}}
+
+
+/* Distinct, purpose-based colors — avoid one-color-everywhere buttons */
+#authBtn,.hero .cta{background:linear-gradient(120deg,#c39a55,#f0d49a)!important;color:#1c170d!important;border:1px solid #f3dba9}
+.pbody button,.buy-again-button,#buyAgainButton,#submitOrder{background:linear-gradient(120deg,#1769c2,#2999e8)!important;color:#fff!important;box-shadow:0 6px 18px #1769c233}
+#signIn,#setupNicknameSave,#menuSaveUsername,.customer-review-form button{background:linear-gradient(120deg,#087f5b,#18b981)!important;color:#fff!important}
+#signUp,#alreadyBoughtCancel,.close-account-view,.support-close{background:linear-gradient(120deg,#46566e,#647b98)!important;color:#fff!important}
+#menuSignOut,#adminSupportClose,[data-reject]{background:linear-gradient(120deg,#a92d3c,#e34b5b)!important;color:#fff!important}
+#saveEdit,[data-edit]{background:linear-gradient(120deg,#a66b16,#e2aa3c)!important;color:#211707!important}
+#upload,#grantManualAccess,[data-approve]{background:linear-gradient(120deg,#087f5b,#18b981)!important;color:#fff!important}
+#copyUserId,#copyNumber,#findManualUser,#supportSend,#adminSupportSend,#adminSupportRefresh{background:linear-gradient(120deg,#1269b5,#1b9bc4)!important;color:#fff!important}
+#library [data-toggle]{background:linear-gradient(120deg,#596579,#7c899e)!important;color:#fff!important}
+#buyDialog .payment-method-label{color:#e8d5ad;font-weight:800;font-size:14px}
+#buyDialog #method{min-height:49px;border:1px solid #c59d58;background:linear-gradient(120deg,#17283b,#20364b);color:#fff;font-size:15px;font-weight:750;box-shadow:0 0 0 3px rgba(217,184,117,.09)}
+#buyDialog #method option{background:#17283b;color:#fff;font-weight:700}
+#buyDialog .pay{padding:15px 14px;border:1px solid #239b79;background:linear-gradient(120deg,#102d2b,#123c3a);color:#c9f7e8;font-weight:750;box-shadow:inset 0 0 18px #0b9b6810}
+#buyDialog .pay b{color:#9ff2ce;font-size:17px;letter-spacing:.04em}
+#buyDialog .pay button{background:linear-gradient(120deg,#1269b5,#1b9bc4)!important}
+.send-money-notice{display:grid;gap:7px;padding:15px 16px;margin:2px 0 5px;border:1px solid #d69c3e;border-left:5px solid #f2b84b;border-radius:13px;background:linear-gradient(130deg,#493317,#2a2118);box-shadow:0 8px 22px #0003;color:#fff0ce;line-height:1.55}
+.send-money-notice strong{color:#ffdb88;font-size:15px;letter-spacing:.01em}
+.send-money-notice span{font-size:13px}
+.send-money-notice span b{color:#fff4b8;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.send-money-notice small{font-size:11px;letter-spacing:0;color:#e7d3ad;line-height:1.5}
+@media(max-width:480px){.send-money-notice{padding:13px;font-size:12px}.send-money-notice strong{font-size:14px}#buyDialog .pay{flex-wrap:wrap}}
