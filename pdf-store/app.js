@@ -57,7 +57,7 @@ let authMode="in";
 function setAuthMode(mode){
  authMode=mode;setAuthMethod("email");
  $("authTitle").textContent=mode==="in"?"Welcome back":"Create your account";
- $("displayName").hidden=mode!=="up";$("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
+ $("displayName").hidden=true;$("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
  $("signIn").hidden=mode!=="in";$("signUp").hidden=mode!=="up";
  $("authSwitch").hidden=false;$("forgotWrap").hidden=mode!=="in";
  $("authSwitch").innerHTML=mode==="in"?'নতুন অ্যাকাউন্ট লাগবে? <button type="button" id="showSignup" class="text-button">Create account</button>':'অ্যাকাউন্ট আছে? <button type="button" id="showLogin" class="text-button">Login</button>';
@@ -71,20 +71,10 @@ function setAuthMode(mode){
 async function ensureUsername(user){
  const {data:profile,error:profileError}=await db.from("profiles").select("username").eq("id",user.id).maybeSingle();
  if(!profileError&&String(profile?.username||"").trim()) return String(profile.username);
- const preferred=String(user?.user_metadata?.preferred_username||"").trim();
- if(preferred){
-  const {data,error}=await db.rpc("set_my_username",{p_username:preferred});
-  if(!error&&data) return String(data);
- }
  const {data,error}=await db.rpc("ensure_my_username");
  if(error){console.error("Username setup:",error.message);return ""}
  return String(data||"");
 }
-$("currentNickname").onclick=()=>{
- $("nicknameEditArea").hidden=!$("nicknameEditArea").hidden;
- $("menuUsernameInput").value=currentUsername||"";
- if(!$("nicknameEditArea").hidden)refreshUsernameStatus();
-};
 async function refreshUsernameStatus(){
  const msg=$("menuUsernameMessage");
  const {data,error}=await db.rpc("get_my_username_status");
@@ -146,7 +136,7 @@ async function auth(mode){
  if(mode==="up"&&displayName&&!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(displayName)){$("authMessage").textContent="Username ৩–২০ অক্ষর; ইংরেজি অক্ষর দিয়ে শুরু করো।";return}
  if(password.length<6){$("authMessage").textContent="Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
  $("signIn").disabled=true;$("signUp").disabled=true;
- const r=mode==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password,options:{data:{preferred_username:displayName}}});
+ const r=mode==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
  $("signIn").disabled=false;$("signUp").disabled=false;
  if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
  if(mode==="in"){
