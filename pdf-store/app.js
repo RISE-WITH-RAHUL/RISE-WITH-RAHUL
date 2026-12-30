@@ -43,12 +43,16 @@ $("search").oninput=render;
 let authMode="in";
 function setAuthMode(mode){
  authMode=mode;
- $("authTitle").textContent=mode==="in"?"Login to your account":"Create your account";
- $("signIn").hidden=mode!=="in";
- $("signUp").hidden=mode!=="up";
+ $("authTitle").textContent=mode==="in"?"Welcome back":"Create your account";
+ $("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
+ $("signIn").hidden=mode!=="in";$("signUp").hidden=mode!=="up";
+ $("authSwitch").hidden=false;$("forgotWrap").hidden=mode!=="in";
  $("authSwitch").innerHTML=mode==="in"?'নতুন অ্যাকাউন্ট লাগবে? <button type="button" id="showSignup" class="text-button">Create account</button>':'অ্যাকাউন্ট আছে? <button type="button" id="showLogin" class="text-button">Login</button>';
  $("password").setAttribute("autocomplete",mode==="in"?"current-password":"new-password");
- $("authMessage").textContent="";$("recoveryPanel").hidden=true;$("forgotWrap").hidden=mode!=="in";
+ $("authMessage").textContent="";$("recoveryPanel").hidden=true;
+ $("recoveryEmail").hidden=false;$("recoveryCode").hidden=true;$("newPassword").hidden=true;
+ $("sendRecovery").hidden=false;$("verifyRecovery").hidden=true;$("backToLogin").hidden=false;
+ $("recoveryMessage").textContent="";
 }
 async function auth(mode){
  const email=$("email").value.trim(),password=$("password").value;
@@ -71,13 +75,16 @@ $("signIn").onclick=()=>auth("in");$("signUp").onclick=()=>auth("up");
 
 
 $("showForgot").onclick=()=>{
+ $("email").hidden=true;$("password").hidden=true;$("togglePassword").hidden=true;
+ $("signIn").hidden=true;$("signUp").hidden=true;$("authSwitch").hidden=true;$("forgotWrap").hidden=true;
+ $("authTitle").textContent="Reset your password";
  $("recoveryPanel").hidden=false;
  $("recoveryEmail").value=$("email").value.trim();
  $("recoveryMessage").textContent="তোমার Gmail-এ Password Reset লিংক পাঠাও।";
  $("recoveryCode").hidden=true;$("newPassword").hidden=true;$("verifyRecovery").hidden=true;
  $("sendRecovery").hidden=false;$("backToLogin").hidden=false;$("sendRecovery").textContent="Send Reset Link";
 };
-$("backToLogin").onclick=()=>{$("recoveryPanel").hidden=true;$("recoveryMessage").textContent="";};
+$("backToLogin").onclick=()=>{setAuthMode("in");};
 $("sendRecovery").onclick=async()=>{
  const email=$("recoveryEmail").value.trim();
  if(!email){$("recoveryMessage").textContent="তোমার Gmail address দাও।";return}
@@ -88,7 +95,11 @@ $("sendRecovery").onclick=async()=>{
  $("recoveryMessage").textContent=error?"Reset link পাঠানো যায়নি: "+error.message:"Reset link পাঠানো হয়েছে। Gmail-এর Inbox/Spam থেকে লিংকে ক্লিক করো।";
 };
 async function showNewPasswordForm(){
- $("authDialog").showModal();$("recoveryPanel").hidden=false;
+ $("authDialog").showModal();
+ $("authTitle").textContent="Set a new password";
+ $("email").hidden=true;$("password").hidden=true;$("togglePassword").hidden=true;
+ $("signIn").hidden=true;$("signUp").hidden=true;$("authSwitch").hidden=true;$("forgotWrap").hidden=true;
+ $("recoveryPanel").hidden=false;
  $("recoveryEmail").hidden=true;$("recoveryCode").hidden=true;$("sendRecovery").hidden=true;$("backToLogin").hidden=true;
  $("newPassword").hidden=false;$("verifyRecovery").hidden=false;
  $("recoveryMessage").textContent="নতুন পাসওয়ার্ড লিখে সেট করো।";
@@ -102,8 +113,6 @@ $("verifyRecovery").onclick=async()=>{
  if(error){$("recoveryMessage").textContent="পাসওয়ার্ড বদলানো যায়নি: "+error.message;return}
  const email=$("recoveryEmail").value.trim();
  await db.auth.signOut();
- $("recoveryPanel").hidden=true;$("recoveryEmail").hidden=false;$("recoveryCode").hidden=false;
- $("sendRecovery").hidden=false;$("backToLogin").hidden=false;$("newPassword").hidden=false;$("verifyRecovery").hidden=false;
  $("email").value=email;$("password").value="";setAuthMode("in");
  $("authDialog").showModal();
  $("authMessage").textContent="পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে Login করো।";
