@@ -91,15 +91,15 @@ async function refreshUsernameStatus(){
  const status=typeof data==="string"?JSON.parse(data):data;
  if(status?.next_change_at){
   const date=new Date(status.next_change_at);
-  msg.textContent="পরবর্তী Username পরিবর্তন করতে পারবে: "+date.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
+  msg.className="username-status is-warning";msg.textContent="⏳ পরবর্তী Nickname পরিবর্তন: "+date.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
  }else{
-  msg.textContent="এখনই Username পরিবর্তন করতে পারবে।";
+  msg.className="username-status is-success";msg.textContent="✓ এখনই Nickname পরিবর্তন করতে পারবে।";
  }
 }
 async function saveUsername(){
  const value=$("menuUsernameInput").value.trim();
  const msg=$("menuUsernameMessage"),btn=$("menuSaveUsername");
- if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value)){msg.textContent="৩–২০ অক্ষর: ইংরেজি অক্ষর দিয়ে শুরু, এরপর অক্ষর/সংখ্যা/_ ব্যবহার করো।";return}
+ if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value)){msg.className="username-status is-danger";msg.textContent="⚠️ Nickname ৩–২০ অক্ষরের হতে হবে। ইংরেজি অক্ষর দিয়ে শুরু করো; স্পেস ব্যবহার করা যাবে না।";return}
  btn.disabled=true;msg.textContent="সেভ হচ্ছে…";
  const {data,error}=await db.rpc("set_my_username",{p_username:value});
  btn.disabled=false;
@@ -107,19 +107,19 @@ async function saveUsername(){
   const lower=String(error.message||"").toLowerCase();
   if(lower.includes("১৪ দিন")||lower.includes("14 days")||lower.includes("username পরিবর্তন")){
    alert("১৪ দিন পূর্ণ হওয়ার আগে Nickname পরিবর্তন করা যাবে না। ১৪ দিন পরে আবার চেষ্টা করো।");
-   msg.textContent="এখনো পরিবর্তনের সময় হয়নি।";
+   msg.className="username-status is-danger";msg.textContent="⛔ ১৪ দিন পূর্ণ হওয়ার আগে Nickname পরিবর্তন করা যাবে না।";
   }else if(lower.includes("already taken")||lower.includes("ইতিমধ্যে")||error.code==="23505"){
    alert("এই Username ইতিমধ্যে নেওয়া হয়েছে। অন্য একটি নাম বেছে নাও।");
-   msg.textContent="অন্য Username দিয়ে চেষ্টা করো।";
+   msg.className="username-status is-danger";msg.textContent="⚠️ এই Nickname নেওয়া আছে। অন্য নাম দাও।";
   }else{
-   msg.textContent="সেভ হয়নি: "+error.message;
+   msg.className="username-status is-danger";msg.textContent="⚠️ সেভ হয়নি: "+error.message;
   }
   await refreshUsernameStatus();return;
  }
  currentUsername=String(data||value);
  $("menuUsernameInput").value=currentUsername;
  $("currentNickname").textContent="Nickname: "+currentUsername;
- msg.textContent="Nickname সফলভাবে সেভ হয়েছে!";
+ msg.className="username-status is-success";msg.textContent="✓ Nickname সফলভাবে সেভ হয়েছে!";
  await refreshUsernameStatus();
  await loadPublicReviews();
 }
