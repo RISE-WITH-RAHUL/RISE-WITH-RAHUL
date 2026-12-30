@@ -29,14 +29,39 @@ function render(){
 function updateAccountButton(){$("authBtn").textContent=currentUser?"My Account":"Login";$("accountPanel").hidden=!currentUser}
 $("search").oninput=render;
 $("authBtn").onclick=()=>{if(currentUser){$("accountPanel").hidden=!$("accountPanel").hidden;if(!$("accountPanel").hidden){$("accountPanel").scrollIntoView({behavior:"smooth"});loadDashboard()}}else $("authDialog").showModal()};
+let authMode="in";
+function setAuthMode(mode){
+ authMode=mode;
+ $("authTitle").textContent=mode==="in"?"Login to your account":"Create your account";
+ $("signIn").hidden=mode!=="in";
+ $("signUp").hidden=mode!=="up";
+ $("authSwitch").innerHTML=mode==="in"?'নতুন অ্যাকাউন্ট লাগবে? <button type="button" id="showSignup" class="text-button">Create account</button>':'অ্যাকাউন্ট আছে? <button type="button" id="showLogin" class="text-button">Login</button>';
+ $("password").setAttribute("autocomplete",mode==="in"?"current-password":"new-password");
+ $("authMessage").textContent="";
+}
 async function auth(mode){
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password){$("authMessage").textContent="Email ও password দাও।";return}
+ if(password.length<6){$("authMessage").textContent="Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
+ $("signIn").disabled=true;$("signUp").disabled=true;
  const r=mode==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
- $("authMessage").textContent=r.error?r.error.message:(mode==="in"?"Login successful":"Account তৈরি হয়েছে।");
- if(!r.error&&mode==="in"){currentUser=r.data.user;$("authDialog").close();updateAccountButton();await loadDashboard()}
+ $("signIn").disabled=false;$("signUp").disabled=false;
+ if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
+ if(mode==="in"){
+  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();
+ }else{
+  $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
+  $("email").value=email;$("password").value=password;setAuthMode("in");
+  $("authMessage").textContent="Account তৈরি হয়েছে! এখন Email ও Password দিয়ে Login করো।";
+ }
 }
 $("signIn").onclick=()=>auth("in");$("signUp").onclick=()=>auth("up");
+$("authSwitch").onclick=e=>{if(e.target.id==="showSignup")setAuthMode("up");if(e.target.id==="showLogin")setAuthMode("in")};
+$("togglePassword").onclick=()=>{
+ const field=$("password"),show=field.type==="password";
+ field.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show";
+ $("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");
+};
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}currentUser=null;ownedIds.clear();pendingIds.clear();updateAccountButton();$("myFiles").innerHTML="";$("orderHistory").innerHTML="";$("accountPanel").hidden=true;render()};
 $("products").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;selected=products.find(p=>String(p.id)===b.dataset.id);$("buyTitle").textContent=selected.title+" — "+money(selected.price??50);$("orderMessage").textContent="";$("buyDialog").showModal()};
 $("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
