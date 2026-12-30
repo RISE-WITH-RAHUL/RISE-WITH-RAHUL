@@ -239,7 +239,7 @@ async function loadDashboard(){
   const p=products.find(x=>String(x.id)===String(o.product_id));const dt=o.created_at?new Date(o.created_at).toLocaleString("en-BD"):"";
   return '<div class="history-row"><div><b>'+esc(p?.title||"PDF Order")+'</b><p class="muted">'+esc(o.payment_method||"")+" · "+money(o.amount)+" · "+esc(dt)+'</p></div><span class="status-pill status-'+esc(o.status)+'">'+statusLabel(o.status)+'</span></div>';
  }).join("")||'<p class="muted">এখনো কোনো Order নেই।</p>';
- await loadCustomerSupport();
+ if(!$("supportWidget").hidden)await loadCustomerSupport();
  render();
 }
 load();
