@@ -35,6 +35,7 @@ async function load(){
    currentUser=null;currentUsername="";
    updateAccountButton();render();
   }
+  await loadPublicReviews();
   $("status").textContent=products.length?products.length+"টি PDF পাওয়া গেছে।":"এখনো কোনো PDF প্রকাশ করা হয়নি।";
  }catch(error){
   console.error("Store loading error:",error);
@@ -427,6 +428,5 @@ async function loadDashboard(){
  }).join("")||'<p class="muted">এখনো কোনো Order নেই।</p>';
  if(!$("supportWidget").hidden)await loadCustomerSupport();
  render();
- await loadPublicReviews();
 }
 load();
