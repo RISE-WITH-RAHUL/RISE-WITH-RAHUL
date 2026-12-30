@@ -1,4 +1,17 @@
 const cfg=window.PROMPTORA_CONFIG||{};const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let currentUser,editingProduct=null,productsCache=[];
+async function makeCoverBlob(file){
+ if(!file||!file.type.startsWith("image/"))throw new Error("একটি ছবি নির্বাচন করো।");
+ const bitmap=await createImageBitmap(file),w=800,h=1000,scale=Math.max(w/bitmap.width,h/bitmap.height),sw=w/scale,sh=h/scale,sx=(bitmap.width-sw)/2,sy=(bitmap.height-sh)/2;
+ const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,w,h);bitmap.close?.();
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("ছবি compress করা যায়নি।")),"image/webp",0.78));
+}
+async function uploadCover(file){
+ const blob=await makeCoverBlob(file),path=currentUser.id+"/"+crypto.randomUUID()+".webp";
+ const {error}=await db.storage.from("covers").upload(path,blob,{contentType:"image/webp",upsert:false});
+ if(error)throw error;
+ return path;
+}
 async function start(){
  if(!db){$("adminStatus").textContent="Supabase config missing";return}
  const {data:{user}}=await db.auth.getUser();currentUser=user;
@@ -8,16 +21,17 @@ async function start(){
  $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts(),loadSupportInbox()]);
 }
 $("upload").onclick=async()=>{
- const file=$("pdfFile").files[0],title=$("title").value.trim(),price=Number($("price").value),originalPrice=Number($("originalPrice").value||500);
- if(!file||!title){$("uploadMsg").textContent="Title ও PDF file দাও।";return}
+ const file=$("pdfFile").files[0],coverFile=$("coverFile").files[0],title=$("title").value.trim(),price=Number($("price").value),originalPrice=Number($("originalPrice").value||500);
+ if(!file||!coverFile||!title){$("uploadMsg").textContent="Title, Cover Image ও PDF file দাও।";return}
  if(file.type!=="application/pdf"){$("uploadMsg").textContent="শুধু PDF ফাইল আপলোড করো।";return}
  if(!Number.isFinite(price)||price<0||!Number.isFinite(originalPrice)||originalPrice<0||originalPrice<price){$("uploadMsg").textContent="Offer price সঠিক দাও। আসল মূল্য Offer price-এর সমান বা বেশি হতে হবে।";return}
+ let coverPath;try{coverPath=await uploadCover(coverFile)}catch(e){$("uploadMsg").textContent="Cover upload হয়নি: "+e.message;return}
  const path=currentUser.id+"/"+crypto.randomUUID()+".pdf";
  const up=await db.storage.from("pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});
  if(up.error){$("uploadMsg").textContent="Upload error: "+up.error.message;return}
- const ins=await db.from("products").insert({title,description:$("description").value.trim(),price,original_price:originalPrice,file_path:path,is_active:true}).select().single();
+ const ins=await db.from("products").insert({title,description:$("description").value.trim(),price,original_price:originalPrice,file_path:path,cover_path:coverPath,is_active:true}).select().single();
  if(ins.error){$("uploadMsg").textContent="PDF Storage-এ উঠেছে, কিন্তু product save হয়নি: "+ins.error.message+". File path: "+path;return}
- $("uploadMsg").textContent="PDF publish হয়েছে!";$("title").value="";$("description").value="";$("price").value="50";$("originalPrice").value="500";$("pdfFile").value="";await loadProducts();
+ $("uploadMsg").textContent="PDF publish হয়েছে!";$("title").value="";$("description").value="";$("price").value="50";$("originalPrice").value="500";$("pdfFile").value="";$("coverFile").value="";await loadProducts();
 };
 let manualTargetUser=null;
 $("findManualUser").onclick=async()=>{
@@ -128,8 +142,11 @@ $("saveEdit").onclick=async()=>{
  const title=$("editTitle").value.trim(),description=$("editDescription").value.trim(),original_price=Number($("editOriginalPrice").value),price=Number($("editPrice").value);
  if(!title){$("editMsg").textContent="PDF title দাও।";return}
  if(!Number.isFinite(price)||price<0||!Number.isFinite(original_price)||original_price<0||original_price<price){$("editMsg").textContent="Offer price সঠিক দাও। আসল মূল্য Offer price-এর সমান বা বেশি হতে হবে।";return}
- const {error}=await db.from("products").update({title,description,price,original_price}).eq("id",editingProduct.id);
+ let update={title,description,price,original_price};
+ const newCover=$("editCoverFile").files[0];
+ if(newCover){try{update.cover_path=await uploadCover(newCover)}catch(e){$("editMsg").textContent="Cover upload হয়নি: "+e.message;return}}
+ const {error}=await db.from("products").update(update).eq("id",editingProduct.id);
  if(error){$("editMsg").textContent="Update হয়নি: "+error.message;return}
- $("editMsg").textContent="Changes saved!";await loadProducts();setTimeout(()=>$("editDialog").close(),500);
+ $("editMsg").textContent="Changes saved!";$("editCoverFile").value="";await loadProducts();setTimeout(()=>$("editDialog").close(),500);
 };
 start();
