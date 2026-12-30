@@ -188,3 +188,12 @@ $("saveEdit").onclick=async()=>{
  $("editMsg").textContent="Changes saved!";$("editCoverFile").value="";await loadProducts();setTimeout(()=>$("editDialog").close(),500);
 };
 start();
+
+// Admin dashboard section navigation
+const adminTabs=[...document.querySelectorAll("[data-admin-tab]")];
+adminTabs.forEach(tab=>tab.addEventListener("click",()=>{
+ const target=tab.dataset.adminTab;
+ document.querySelectorAll(".admin-tab-panel").forEach(panel=>panel.hidden=panel.id!==target);
+ adminTabs.forEach(item=>item.classList.toggle("active",item===tab));
+ window.scrollTo({top:0,behavior:"smooth"});
+}));
