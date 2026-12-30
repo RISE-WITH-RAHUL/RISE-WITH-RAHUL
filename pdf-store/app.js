@@ -18,7 +18,7 @@ async function load(){
  const {data,error}=await db.from("products").select("*").eq("is_active",true).eq("is_deleted",false).order("created_at",{ascending:false});
  if(error){$("status").textContent="লোড হয়নি: "+error.message;return}
  products=data||[];
- const {data:{user}}=await db.auth.getUser();currentUser=user;updateAccountButton();
+ const {data:{user}}=await db.auth.getUser();currentUser=user?await ensureAccountDisplayName(user):null;updateAccountButton();
  if(user)await loadDashboard();else render();
  $("status").textContent=products.length?products.length+"টি PDF পাওয়া গেছে।":"এখনো কোনো PDF প্রকাশ করা হয়নি।";
 }
