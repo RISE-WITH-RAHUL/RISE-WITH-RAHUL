@@ -322,15 +322,16 @@ async function submitPdfReview(card){
  if(!user){btn.disabled=false;msg.textContent="রিভিউ দিতে Login করো।";return}
  const {data:purchase,error:purchaseError}=await db.from("purchases").select("id").eq("user_id",user.id).eq("product_id",productId).limit(1);
  if(purchaseError||!purchase?.length){btn.disabled=false;msg.textContent="শুধু কেনা PDF-এর জন্য রিভিউ দেওয়া যাবে।";return}
- const {data:existing}=await db.from("pdf_reviews").select("id").eq("user_id",user.id).eq("product_id",productId).maybeSingle();
+ const {data:existing,error:existingError}=await db.from("pdf_reviews").select("id").eq("user_id",user.id).eq("product_id",productId).maybeSingle();
+ if(existingError){btn.disabled=false;msg.textContent="রিভিউ যাচাই করা যায়নি। আবার চেষ্টা করো।";return}
+ if(existing?.id){btn.disabled=false;msg.textContent="এই PDF-এর জন্য তুমি ইতিমধ্যে রিভিউ দিয়েছো। একবার জমা দেওয়ার পর আর পরিবর্তন করা যাবে না।";await loadDashboard();return}
  const payload={user_id:user.id,product_id:productId,display_name:name,rating,review};
- const result=existing?.id
-  ?await db.from("pdf_reviews").update(payload).eq("id",existing.id)
-  :await db.from("pdf_reviews").insert(payload);
+ const result=await db.from("pdf_reviews").insert(payload);
  btn.disabled=false;
- if(result.error){msg.textContent="রিভিউ জমা হয়নি: "+result.error.message;return}
+ if(result.error){msg.textContent=result.error.code==="23505"?"এই PDF-এর জন্য তুমি ইতিমধ্যে রিভিউ দিয়েছো।":"রিভিউ জমা হয়নি: "+result.error.message;return}
  msg.textContent="ধন্যবাদ! তোমার রিভিউ প্রকাশিত হয়েছে।";
  await loadPublicReviews();
+ await loadDashboard();
 }
 function showAccountView(view){
  $("myLibraryView").hidden=view!=="library";
@@ -356,7 +357,10 @@ async function loadDashboard(){
  if(purchaseRes.error)$("myFiles").innerHTML='<p>PDF লোড হয়নি: '+esc(purchaseRes.error.message)+'</p>';
  else $("myFiles").innerHTML=owned.map((x,i)=>{
   const prior=(myReviewRes.data||[]).find(r=>String(r.product_id)===String(x.product_id));
-  return '<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button><div class="customer-review-form" data-review-product="'+esc(x.product_id)+'"><h4>'+(prior?"তোমার রিভিউ আপডেট করো":"এই PDF-এর রিভিউ দাও")+'</h4><div class="fixed-review-name">নাম: <b>'+esc(currentUsername||"") +'</b> <small>তোমার Username</small></div><select data-review-rating aria-label="Rating"><option value="5" '+(Number(prior?.rating||5)===5?"selected":"")+'>★★★★★ — 5 Star</option><option value="4" '+(Number(prior?.rating)===4?"selected":"")+'>★★★★☆ — 4 Star</option><option value="3" '+(Number(prior?.rating)===3?"selected":"")+'>★★★☆☆ — 3 Star</option><option value="2" '+(Number(prior?.rating)===2?"selected":"")+'>★★☆☆☆ — 2 Star</option><option value="1" '+(Number(prior?.rating)===1?"selected":"")+'>★☆☆☆☆ — 1 Star</option></select><textarea data-review-text maxlength="1000" rows="3" placeholder="তোমার অভিজ্ঞতা লিখো…">'+esc(prior?.review||"")+'</textarea><button type="button" data-review-submit>'+(prior?"Update Review":"Submit Review")+'</button><p data-review-message class="review-form-message"></p></div></div>';
+  const reviewSection=prior
+   ?'<div class="customer-review-form review-submitted"><h4>তোমার রিভিউ জমা হয়েছে</h4><div class="review-stars">'+("★".repeat(Number(prior.rating||0))+ "☆".repeat(5-Number(prior.rating||0)))+'</div><p>'+esc(prior.review||"")+'</p><small>একবার রিভিউ জমা দিলে আর পরিবর্তন করা যাবে না।</small></div>'
+   :'<div class="customer-review-form" data-review-product="'+esc(x.product_id)+'"><h4>এই PDF-এর রিভিউ দাও</h4><div class="fixed-review-name">নাম: <b>'+esc(currentUsername||"") +'</b> <small>তোমার Username</small></div><select data-review-rating aria-label="Rating"><option value="5">★★★★★ — 5 Star</option><option value="4">★★★★☆ — 4 Star</option><option value="3">★★★☆☆ — 3 Star</option><option value="2">★★☆☆☆ — 2 Star</option><option value="1">★☆☆☆☆ — 1 Star</option></select><textarea data-review-text maxlength="1000" rows="3" placeholder="তোমার অভিজ্ঞতা লিখো…"></textarea><button type="button" data-review-submit>Submit Review</button><p data-review-message class="review-form-message"></p></div>';
+  return '<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button>'+reviewSection+'</div>';
  }).join("")||'<p class="muted">এখনো কোনো PDF কেনা হয়নি।</p>';
  $("myFiles").onclick=async e=>{
   const reviewButton=e.target.closest("[data-review-submit]");
