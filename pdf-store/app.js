@@ -30,7 +30,7 @@ function updateAccountButton(){
  $("authBtn").textContent=currentUser?"My Account":"Login";
  $("accountPanel").hidden=!currentUser;
  $("accountMenu").hidden=true;
- $("menuAccountEmail").textContent=currentUser?.email||"";
+ $("menuAccountEmail").textContent=currentUser?.email||currentUser?.phone||"";
 }
 $("authBtn").onclick=()=>{
  if(currentUser){
@@ -41,8 +41,9 @@ $("authBtn").onclick=()=>{
 };
 $("search").oninput=render;
 let authMode="in";
+let authMethod="email",pendingPhone="",pendingLinkedPhone="";
 function setAuthMode(mode){
- authMode=mode;
+ authMode=mode;setAuthMethod("email");
  $("authTitle").textContent=mode==="in"?"Welcome back":"Create your account";
  $("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
  $("signIn").hidden=mode!=="in";$("signUp").hidden=mode!=="up";
@@ -54,6 +55,46 @@ function setAuthMode(mode){
  $("sendRecovery").hidden=false;$("verifyRecovery").hidden=true;$("backToLogin").hidden=false;
  $("recoveryMessage").textContent="";
 }
+
+function normalizeBdPhone(raw){
+ let value=String(raw||"").trim().replace(/[\\s()-]/g,"");
+ if(/^01[3-9]\\d{8}$/.test(value)) value="+88"+value;
+ else if(/^8801[3-9]\\d{8}$/.test(value)) value="+"+value;
+ return /^\\+8801[3-9]\\d{8}$/.test(value)?value:null;
+}
+function setAuthMethod(method){
+ authMethod=method;
+ $("emailMethodTab").classList.toggle("active",method==="email");
+ $("phoneMethodTab").classList.toggle("active",method==="phone");
+ $("emailLoginPanel").hidden=method!=="email";
+ $("phoneLoginPanel").hidden=method!=="phone";
+ $("authTitle").textContent=method==="email"?(authMode==="in"?"Welcome back":"Create your account"):"Login with mobile number";
+ $("authMessage").textContent="";$("phoneAuthMessage").textContent="";
+}
+$("emailMethodTab").onclick=()=>setAuthMethod("email");
+$("phoneMethodTab").onclick=()=>setAuthMethod("phone");
+$("sendPhoneOtp").onclick=async()=>{
+ const phone=normalizeBdPhone($("phoneNumber").value);
+ if(!phone){$("phoneAuthMessage").textContent="সঠিক বাংলাদেশি নম্বর দাও: 01XXXXXXXXX";return}
+ $("sendPhoneOtp").disabled=true;
+ const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});
+ $("sendPhoneOtp").disabled=false;
+ if(error){$("phoneAuthMessage").textContent="OTP পাঠানো যায়নি: "+error.message;return}
+ pendingPhone=phone;
+ $("phoneCode").hidden=false;$("verifyPhoneOtp").hidden=false;
+ $("phoneAuthMessage").textContent="OTP পাঠানো হয়েছে। SMS থেকে ৬ সংখ্যার কোড লিখো।";
+};
+$("verifyPhoneOtp").onclick=async()=>{
+ const token=$("phoneCode").value.trim();
+ if(!/^\\d{6}$/.test(token)){$("phoneAuthMessage").textContent="৬ সংখ্যার OTP দাও।";return}
+ $("verifyPhoneOtp").disabled=true;
+ const {data,error}=await db.auth.verifyOtp({phone:pendingPhone,token,type:"sms"});
+ $("verifyPhoneOtp").disabled=false;
+ if(error){$("phoneAuthMessage").textContent="OTP যাচাই হয়নি: "+error.message;return}
+ currentUser=data.user;pendingPhone="";$("authDialog").close();updateAccountButton();await loadDashboard();
+ if(selected)openPurchaseDialog();
+};
+
 async function auth(mode){
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password){$("authMessage").textContent="Email ও password দাও।";return}
@@ -176,9 +217,35 @@ $("submitOrder").onclick=async()=>{
  $("orderMessage").textContent=error?"Submit হয়নি: "+error.message:"Order জমা হয়েছে। Admin যাচাই করার পর Dashboard-এ আপডেট দেখতে পাবে।";
  if(!error){pendingIds.add(pid);$("sender").value="";$("trx").value="";render();await loadDashboard()}
 };
+
+$("showPhoneLink").onclick=()=>{$("phoneLinkForm").hidden=false;$("phoneLinkMessage").textContent="এই নম্বরটি তোমার বর্তমান অ্যাকাউন্টে যুক্ত হবে; কেনা PDF একই থাকবে।";};
+$("sendAccountPhoneOtp").onclick=async()=>{
+ const phone=normalizeBdPhone($("accountPhone").value);
+ if(!phone){$("phoneLinkMessage").textContent="সঠিক বাংলাদেশি নম্বর দাও: 01XXXXXXXXX";return}
+ $("sendAccountPhoneOtp").disabled=true;
+ const {error}=await db.auth.updateUser({phone});
+ $("sendAccountPhoneOtp").disabled=false;
+ if(error){$("phoneLinkMessage").textContent="OTP পাঠানো যায়নি: "+error.message;return}
+ pendingLinkedPhone=phone;$("accountPhoneCode").hidden=false;$("verifyAccountPhoneOtp").hidden=false;
+ $("phoneLinkMessage").textContent="SMS-এ পাওয়া OTP লিখে Verify করো।";
+};
+$("verifyAccountPhoneOtp").onclick=async()=>{
+ const token=$("accountPhoneCode").value.trim();
+ if(!/^\\d{6}$/.test(token)){$("phoneLinkMessage").textContent="৬ সংখ্যার OTP দাও।";return}
+ $("verifyAccountPhoneOtp").disabled=true;
+ const {data,error}=await db.auth.verifyOtp({phone:pendingLinkedPhone,token,type:"phone_change"});
+ $("verifyAccountPhoneOtp").disabled=false;
+ if(error){$("phoneLinkMessage").textContent="নম্বর যুক্ত হয়নি: "+error.message;return}
+ currentUser=data.user;pendingLinkedPhone="";$("phoneLinkMessage").textContent="মোবাইল নম্বর সফলভাবে যুক্ত হয়েছে। এখন এই নম্বর দিয়ে OTP Login করতে পারবে।";
+ $("accountEmail").textContent=currentUser.email||currentUser.phone;
+ $("showPhoneLink").textContent="Mobile linked: "+currentUser.phone;$("showPhoneLink").hidden=true;$("phoneLinkForm").hidden=true;
+};
+
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";
+ $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||currentUser.phone||"Customer account";
+ $("showPhoneLink").textContent=currentUser.phone?"Mobile linked: "+currentUser.phone:"Link mobile number to this account";
+ $("showPhoneLink").hidden=!!currentUser.phone;
  const [purchaseRes,orderRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false})
