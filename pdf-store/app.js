@@ -115,6 +115,16 @@ async function saveUsername(){
  await loadPublicReviews();
 }
 $("menuSaveUsername").onclick=saveUsername;
+$("currentNickname").onclick=async()=>{
+ const area=$("nicknameEditArea");
+ area.hidden=!area.hidden;
+ if(!area.hidden){
+  $("menuUsernameInput").value=currentUsername||"";
+  $("menuUsernameMessage").textContent="";
+  await refreshUsernameStatus();
+  $("menuUsernameInput").focus();
+ }
+};
 $("setupNicknameSave").onclick=async()=>{
  const value=$("setupNicknameInput").value.trim();
  if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value)){
