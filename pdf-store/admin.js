@@ -18,7 +18,7 @@ async function start(){
  if(!user){$("adminStatus").textContent="Admin account দিয়ে Login করে আবার এই পেজ খোলো। Store-এ গিয়ে Login করো।";return}
  const {data:profile,error}=await db.from("profiles").select("role").eq("id",user.id).single();
  if(error||profile?.role!=="admin"){$("adminStatus").textContent="Access denied — এই account admin নয়।";return}
- $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts(),loadSupportInbox()]);
+ $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts(),loadRecycleBin(),loadSupportInbox()]);
 }
 $("upload").onclick=async()=>{
  const file=$("pdfFile").files[0],coverFile=$("coverFile").files[0],title=$("title").value.trim(),price=Number($("price").value),originalPrice=Number($("originalPrice").value||500);
@@ -123,15 +123,53 @@ $("adminSupportClose").onclick=async()=>{
  selectedSupportThread.status="closed";await loadSupportInbox();await loadAdminSupportMessages();
 };
 async function loadProducts(){
- const {data,error}=await db.from("products").select("id,title,description,price,original_price,is_active,file_path").order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("id,title,description,price,original_price,is_active,is_deleted,file_path,cover_path").eq("is_deleted",false).order("created_at",{ascending:false});
  if(error){$("library").textContent="PDF Library load error: "+error.message;return}
  productsCache=data||[];
- $("library").innerHTML=productsCache.map(p=>'<article style="padding:15px;margin:10px 0"><b>'+esc(p.title)+'</b><p class="muted">'+esc(p.description||"")+'</p><p><strong>৳'+esc(p.price)+'</strong> <s class="muted">৳'+esc(p.original_price??"—")+'</s> · '+(p.is_active?"Published":"Hidden")+'</p><div class="admin-product-actions"><button data-edit="'+esc(p.id)+'">Edit</button><button class="alt" data-toggle="'+esc(p.id)+'" data-active="'+String(p.is_active)+'">'+(p.is_active?"Hide":"Publish")+'</button></div></article>').join("")||"কোনো PDF নেই।";
+ $("library").innerHTML=productsCache.map(p=>'<article style="padding:15px;margin:10px 0"><b>'+esc(p.title)+'</b><p class="muted">'+esc(p.description||"")+'</p><p><strong>৳'+esc(p.price)+'</strong> <s class="muted">৳'+esc(p.original_price??"—")+'</s> · '+(p.is_active?"Published":"Hidden")+'</p><div class="admin-product-actions"><button data-edit="'+esc(p.id)+'">Edit</button><button class="alt" data-toggle="'+esc(p.id)+'" data-active="'+String(p.is_active)+'">'+(p.is_active?"Hide":"Publish")+'</button><button class="danger" data-trash="'+esc(p.id)+'">Delete</button></div></article>').join("")||"কোনো PDF নেই।";
 }
 $("library").onclick=e=>{
- const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]");
+ const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]"),trash=e.target.closest("[data-trash]");
+ if(trash){moveToTrash(trash.dataset.trash);return}
  if(edit){editingProduct=productsCache.find(p=>String(p.id)===edit.dataset.edit);if(!editingProduct)return;$("editTitle").value=editingProduct.title||"";$("editDescription").value=editingProduct.description||"";$("editOriginalPrice").value=editingProduct.original_price??500;$("editPrice").value=editingProduct.price??50;$("editMsg").textContent="";$("editDialog").showModal();return}
  if(toggle)toggleProduct(toggle);
+};
+async function moveToTrash(id){
+ const p=productsCache.find(x=>String(x.id)===String(id));if(!p)return;
+ if(!confirm("“"+p.title+"” Recycle Bin-এ পাঠাবে?"))return;
+ const {error}=await db.from("products").update({is_deleted:true,is_active:false}).eq("id",id);
+ if(error){alert("Delete হয়নি: "+error.message);return}
+ await loadProducts();await loadRecycleBin();
+}
+async function loadRecycleBin(){
+ const {data,error}=await db.from("products").select("id,title,description,price,original_price,file_path,cover_path,created_at").eq("is_deleted",true).order("created_at",{ascending:false});
+ if(error){$("recycleBin").textContent="Recycle Bin load error: "+error.message;return}
+ $("recycleBin").innerHTML=(data||[]).map(p=>'<article style="padding:15px;margin:10px 0"><b>'+esc(p.title)+'</b><p class="muted">'+esc(p.description||"")+'</p><button data-restore="'+esc(p.id)+'">Restore</button> <button class="danger" data-permanent="'+esc(p.id)+'">Permanent Delete</button></article>').join("")||'<p class="muted">Recycle Bin খালি।</p>';
+}
+$("recycleBin").onclick=async e=>{
+ const restore=e.target.closest("[data-restore]"),permanent=e.target.closest("[data-permanent]");
+ if(restore){
+  const {error}=await db.from("products").update({is_deleted:false,is_active:false}).eq("id",restore.dataset.restore);
+  if(error){alert("Restore হয়নি: "+error.message);return}
+  await loadProducts();await loadRecycleBin();return;
+ }
+ if(permanent){
+  const id=permanent.dataset.permanent;
+  if(!confirm("স্থায়ীভাবে মুছে ফেলবে? এই কাজ আর Undo করা যাবে না।"))return;
+  const [purchases,orders,product]=await Promise.all([
+   db.from("purchases").select("id").eq("product_id",id).limit(1),
+   db.from("orders").select("id").eq("product_id",id).limit(1),
+   db.from("products").select("file_path,cover_path").eq("id",id).single()
+  ]);
+  if(purchases.error||orders.error||product.error){alert("রেকর্ড যাচাই করা যায়নি। কিছু মুছিনি।");return}
+  if(purchases.data?.length||orders.data?.length){alert("এই PDF-এর purchase/order history আছে। নিরাপত্তার জন্য স্থায়ীভাবে মুছতে দেওয়া হচ্ছে না।");return}
+  const pdfPath=product.data.file_path,coverPath=product.data.cover_path;
+  if(pdfPath){const r=await db.storage.from("pdfs").remove([pdfPath]);if(r.error){alert("PDF file মুছতে সমস্যা: "+r.error.message);return}}
+  if(coverPath){const r=await db.storage.from("covers").remove([coverPath]);if(r.error){alert("Cover মুছতে সমস্যা: "+r.error.message);return}}
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert("Product delete হয়নি: "+error.message);return}
+  await loadRecycleBin();
+ }
 };
 async function toggleProduct(b){
  const {error}=await db.from("products").update({is_active:b.dataset.active!=="true"}).eq("id",b.dataset.toggle);
