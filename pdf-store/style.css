@@ -93,3 +93,55 @@
 .support-widget .support-box textarea{min-height:72px;max-height:120px}
 .support-widget .support-actions button{flex:1;padding:10px 12px}
 @media(max-width:600px){.support-fab{right:16px;bottom:16px;width:56px;height:56px}.support-widget{right:12px;bottom:82px;width:calc(100vw - 24px);max-height:calc(100dvh - 105px)}}
+
+
+/* Premium semantic color system */
+:root{
+ --accent-purple:#8b7cff;--accent-blue:#399cff;--accent-cyan:#38c9e8;
+ --accent-green:#20c997;--accent-amber:#f2b84b;--accent-red:#ef6478;
+ --accent-slate:#64748b;
+}
+button,.cta{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.cta:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active,.cta:active{transform:translateY(0)}
+/* Primary store actions */
+.pbody button,.hero .cta{background:linear-gradient(120deg,#7866f6,#5b63df);box-shadow:0 6px 18px #7866f633}
+.pbody button:disabled{background:#30394f;color:#b5bfd2;box-shadow:none}
+/* Account and purchase states */
+.owned-card button,.owned-tag{background:#123d35;color:#70e6bd;border:1px solid #1d725b}
+.pending-tag{color:#ffd477;background:#44351c;border:1px solid #80612a;padding:6px 9px;border-radius:8px}
+.status-approved{background:#123d35;color:#70e6bd;border:1px solid #1d725b}
+.status-pending{background:#44351c;color:#ffd477;border:1px solid #80612a}
+.status-rejected{background:#482432;color:#ff9aaa;border:1px solid #82394d}
+/* Support and messaging: blue identity */
+.support-fab{background:linear-gradient(135deg,#1678e8,#20b7df);box-shadow:0 8px 28px #1678e855}
+.support-widget-head{background:linear-gradient(110deg,#102c50,#123b61);border-bottom-color:#245b89}
+.support-widget{border-color:#2466a0;box-shadow:0 18px 60px #000b,0 0 24px #1686d522}
+.support-message.mine{background:linear-gradient(135deg,#155da8,#1678bd);border:1px solid #368fd0;color:#fff}
+.support-message.theirs{background:#1a2940;border:1px solid #344b69}
+.support-thread-item{border-color:#2b4e73}
+.support-thread-item:hover{background:#132b48;border-color:#398bd0}
+.support-actions button,.support-widget .support-actions button{background:linear-gradient(120deg,#1678e8,#20a9d5)}
+#supportSend,#adminSupportSend,#adminSupportRefresh,#findManualUser{background:linear-gradient(120deg,#1678e8,#20a9d5)}
+#supportWidgetClose{background:#263b55}
+#supportInput,#adminSupportInput{border-color:#2d6596;background:#091a2d}
+#supportThreadStatus,#adminSupportStatus{color:#73c8ff}
+/* Admin actions: distinct purpose-based colors */
+#upload,#grantManualAccess{background:linear-gradient(120deg,#078b68,#19bd88);box-shadow:0 5px 16px #079b7033}
+#findManualUser{background:linear-gradient(120deg,#1678e8,#20a9d5)}
+#saveEdit{background:linear-gradient(120deg,#b87918,#e5a936);color:#1d1608}
+#orders [data-approve]{background:linear-gradient(120deg,#078b68,#19bd88)}
+#orders [data-reject]{background:linear-gradient(120deg,#b93650,#ed6477)}
+#library [data-edit]{background:linear-gradient(120deg,#b87918,#e5a936);color:#1d1608}
+#library [data-toggle]{background:linear-gradient(120deg,#475569,#64748b)}
+#adminSupportClose{background:linear-gradient(120deg,#b93650,#ed6477)}
+.alt{background:linear-gradient(120deg,#3a4963,#536783);color:#f5f8ff}
+#copyUserId{background:linear-gradient(120deg,#1678e8,#20a9d5)}
+#menuSignOut{background:linear-gradient(120deg,#b93650,#ed6477)}
+/* Feedback and payment details */
+#authMessage,#orderMessage,#uploadMsg,#editMsg,#manualUserMsg,#manualGrantMsg{color:#76c9ff}
+.pay{border:1px solid #285b8a;background:#0d2036}
+.discount{background:#123d35;color:#70e6bd;border:1px solid #1d725b}
+.price,.sale-price strong{color:#8fdcf4}
+#recoveryMessage{color:#76c9ff}
+@media(prefers-reduced-motion:reduce){button,.cta{transition:none}}
