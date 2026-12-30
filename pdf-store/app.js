@@ -42,6 +42,12 @@ function updateAccountButton(){
  $("currentNickname").textContent="Nickname: "+(currentUsername||"Set nickname");
  $("menuUsernameInput").value=currentUsername||"";
 }
+function openLoginDialog(message=""){
+ setAuthMode("in");
+ $("authMessage").textContent=message;
+ $("authDialog").showModal();
+ setTimeout(()=>$("email").focus(),100);
+}
 $("authBtn").onclick=()=>{
  if(currentUser){
   $("accountMenu").hidden=!$("accountMenu").hidden;
@@ -49,7 +55,7 @@ $("authBtn").onclick=()=>{
    $("currentNickname").textContent="Nickname: "+(currentUsername||"Set nickname");
    $("nicknameEditArea").hidden=true;
   }
- }else $("authDialog").showModal();
+ }else openLoginDialog();
 };
 
 document.addEventListener("click",e=>{
@@ -262,9 +268,7 @@ $("products").onclick=e=>{
  selected=products.find(p=>String(p.id)===b.dataset.id);
  if(!selected)return;
  if(!currentUser){
-  setAuthMode("in");
-  $("authMessage").textContent="PDF কিনতে হলে আগে Login অথবা Create account করতে হবে। Login সফল হলে Payment পেজ খুলবে।";
-  $("authDialog").showModal();
+  openLoginDialog("PDF কিনতে হলে আগে Login অথবা Create account করতে হবে। Login সফল হলে সরাসরি Payment পেজ খুলবে।");
   return;
  }
  openPurchaseDialog();
