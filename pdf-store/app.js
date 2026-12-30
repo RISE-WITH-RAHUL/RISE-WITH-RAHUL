@@ -15,7 +15,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const statusLabel=s=>s==="approved"?"Approved":s==="rejected"?"Rejected":"Pending";
 async function load(){
  if(!db){$("status").textContent="Supabase config পাওয়া যায়নি।";return}
- const {data,error}=await db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("*").eq("is_active",true).eq("is_deleted",false).order("created_at",{ascending:false});
  if(error){$("status").textContent="লোড হয়নি: "+error.message;return}
  products=data||[];
  const {data:{user}}=await db.auth.getUser();currentUser=user;updateAccountButton();
