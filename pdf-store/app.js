@@ -179,6 +179,36 @@ $("submitOrder").onclick=async()=>{
  if(!error){pendingIds.add(pid);$("sender").value="";$("trx").value="";render();await loadDashboard()}
 };
 
+let customerSupportConversation=null;
+async function loadCustomerSupport(){
+ if(!currentUser)return;
+ const box=$("supportMessages");if(!box)return;
+ $("supportThreadStatus").textContent="Loading messages…";
+ const {data:threads,error}=await db.from("support_conversations").select("id,status,updated_at").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(1);
+ if(error){$("supportThreadStatus").textContent="Support load হয়নি: "+error.message;return}
+ customerSupportConversation=threads?.[0]||null;
+ if(!customerSupportConversation){$("supportThreadStatus").textContent="এখনো কোনো মেসেজ নেই। নিচে লিখে Admin-কে পাঠাও।";box.innerHTML="";return}
+ const {data:msgs,error:msgError}=await db.from("support_messages").select("id,sender_id,body,created_at").eq("conversation_id",customerSupportConversation.id).order("created_at",{ascending:true}).limit(100);
+ if(msgError){$("supportThreadStatus").textContent="Messages load হয়নি: "+msgError.message;return}
+ $("supportThreadStatus").textContent=customerSupportConversation.status==="closed"?"এই conversation বন্ধ করা হয়েছে। নতুন মেসেজ পাঠালে নতুন conversation তৈরি হবে।":"Admin Support · "+(msgs?.length||0)+" messages";
+ box.innerHTML=(msgs||[]).map(m=>'<div class="support-message '+(m.sender_id===currentUser.id?'mine':'theirs')+'"><p>'+esc(m.body)+'</p><small>'+esc(new Date(m.created_at).toLocaleString("en-BD"))+'</small></div>').join("")||'<p class="muted">এখনো কোনো মেসেজ নেই।</p>';
+ box.scrollTop=box.scrollHeight;
+}
+$("supportRefresh")?.addEventListener("click",loadCustomerSupport);
+$("supportSend")?.addEventListener("click",async()=>{
+ if(!currentUser)return;
+ const body=$("supportInput").value.trim();if(!body)return;
+ const send=$("supportSend");send.disabled=true;
+ if(!customerSupportConversation||customerSupportConversation.status==="closed"){
+  const {data:thread,error}=await db.from("support_conversations").insert({user_id:currentUser.id,subject:"Customer Support"}).select("id,status,updated_at").single();
+  if(error){$("supportThreadStatus").textContent="Conversation তৈরি হয়নি: "+error.message;send.disabled=false;return}
+  customerSupportConversation=thread;
+ }
+ const {error}=await db.from("support_messages").insert({conversation_id:customerSupportConversation.id,sender_id:currentUser.id,body});
+ send.disabled=false;
+ if(error){$("supportThreadStatus").textContent="Message পাঠানো যায়নি: "+error.message;return}
+ $("supportInput").value="";await loadCustomerSupport();
+});
 async function loadDashboard(){
  if(!currentUser)return;
  $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";
