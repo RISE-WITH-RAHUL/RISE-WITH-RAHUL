@@ -14,13 +14,32 @@ const money=n=>"৳"+Number(n||0).toLocaleString("en-BD");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusLabel=s=>s==="approved"?"Approved":s==="rejected"?"Rejected":"Pending";
 async function load(){
- if(!db){$("status").textContent="Supabase config পাওয়া যায়নি।";return}
- const {data,error}=await db.from("products").select("*").eq("is_active",true).eq("is_deleted",false).order("created_at",{ascending:false});
- if(error){$("status").textContent="লোড হয়নি: "+error.message;return}
- products=data||[];
- const {data:{user}}=await db.auth.getUser();currentUser=user||null;currentUsername=user?await ensureUsername(user):"";updateAccountButton();
- if(user)await loadDashboard();else render();
- $("status").textContent=products.length?products.length+"টি PDF পাওয়া গেছে।":"এখনো কোনো PDF প্রকাশ করা হয়নি।";
+ $("status").textContent="Connecting to store…";
+ try{
+  if(!db){$("status").textContent="Supabase config পাওয়া যায়নি।";return}
+  const result=await Promise.race([
+   db.from("products").select("*").eq("is_active",true).eq("is_deleted",false).order("created_at",{ascending:false}),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Store connection timeout — নেটওয়ার্ক বা Supabase সংযোগ পরীক্ষা করো।")),15000))
+  ]);
+  const {data,error}=result;
+  if(error)throw error;
+  products=data||[];
+  try{
+   const {data:{user}}=await db.auth.getUser();
+   currentUser=user||null;
+   currentUsername=user?await ensureUsername(user):"";
+   updateAccountButton();
+   if(user)await loadDashboard();else render();
+  }catch(authError){
+   console.error("Account loading error:",authError);
+   currentUser=null;currentUsername="";
+   updateAccountButton();render();
+  }
+  $("status").textContent=products.length?products.length+"টি PDF পাওয়া গেছে।":"এখনো কোনো PDF প্রকাশ করা হয়নি।";
+ }catch(error){
+  console.error("Store loading error:",error);
+  $("status").textContent="Store লোড হয়নি: "+(error?.message||String(error))+" — পেজ Refresh করো।";
+ }
 }
 function render(){
  const q=$("search").value.toLowerCase();
