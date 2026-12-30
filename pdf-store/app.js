@@ -39,14 +39,15 @@ function updateAccountButton(){
  $("accountPanel").hidden=!currentUser;
  $("accountMenu").hidden=true;
  $("menuAccountEmail").textContent=currentUser?.email||"";
+ $("currentNickname").textContent="Nickname: "+(currentUsername||"Set nickname");
  $("menuUsernameInput").value=currentUsername||"";
 }
 $("authBtn").onclick=()=>{
  if(currentUser){
   $("accountMenu").hidden=!$("accountMenu").hidden;
   if(!$("accountMenu").hidden){
-   $("menuUsernameInput").value=currentUsername||"";
-   refreshUsernameStatus();
+   $("currentNickname").textContent="Nickname: "+(currentUsername||"Set nickname");
+   $("nicknameEditArea").hidden=true;
   }
  }else $("authDialog").showModal();
 };
@@ -79,6 +80,11 @@ async function ensureUsername(user){
  if(error){console.error("Username setup:",error.message);return ""}
  return String(data||"");
 }
+$("currentNickname").onclick=()=>{
+ $("nicknameEditArea").hidden=!$("nicknameEditArea").hidden;
+ $("menuUsernameInput").value=currentUsername||"";
+ if(!$("nicknameEditArea").hidden)refreshUsernameStatus();
+};
 async function refreshUsernameStatus(){
  const msg=$("menuUsernameMessage");
  const {data,error}=await db.rpc("get_my_username_status");
@@ -100,8 +106,8 @@ async function saveUsername(){
  btn.disabled=false;
  if(error){
   const lower=String(error.message||"").toLowerCase();
-  if(lower.includes("১৫ দিন")||lower.includes("15 days")||lower.includes("username পরিবর্তন")){
-   alert("Username ১৫ দিনে একবার পরিবর্তন করা যাবে। পরবর্তী পরিবর্তনের তারিখ My Account-এ দেখো।");
+  if(lower.includes("১৪ দিন")||lower.includes("14 days")||lower.includes("username পরিবর্তন")){
+   alert("১৪ দিন পূর্ণ হওয়ার আগে Nickname পরিবর্তন করা যাবে না। ১৪ দিন পরে আবার চেষ্টা করো।");
    msg.textContent="এখনো পরিবর্তনের সময় হয়নি।";
   }else if(lower.includes("already taken")||lower.includes("ইতিমধ্যে")||error.code==="23505"){
    alert("এই Username ইতিমধ্যে নেওয়া হয়েছে। অন্য একটি নাম বেছে নাও।");
@@ -113,7 +119,8 @@ async function saveUsername(){
  }
  currentUsername=String(data||value);
  $("menuUsernameInput").value=currentUsername;
- msg.textContent="Username সফলভাবে সেভ হয়েছে!";
+ $("currentNickname").textContent="Nickname: "+currentUsername;
+ msg.textContent="Nickname সফলভাবে সেভ হয়েছে!";
  await refreshUsernameStatus();
  await loadPublicReviews();
 }
