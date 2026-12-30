@@ -252,6 +252,12 @@ function openPurchaseDialog(){
  $("buyDialog").showModal();
 }
 $("products").onclick=e=>{
+ const ownedButton=e.target.closest("[data-owned-id]");
+ if(ownedButton){
+  selected=products.find(p=>String(p.id)===ownedButton.dataset.ownedId);
+  if(selected){$("alreadyBoughtTitle").textContent=selected.title;$("alreadyBoughtDialog").showModal();}
+  return;
+ }
  const b=e.target.closest("[data-id]");if(!b)return;
  selected=products.find(p=>String(p.id)===b.dataset.id);
  if(!selected)return;
@@ -263,7 +269,10 @@ $("products").onclick=e=>{
  }
  openPurchaseDialog();
 };
-$("alreadyBoughtCancel").onclick=()=>$("alreadyBoughtDialog").close();\n$("buyAgainButton").onclick=()=>{ $("alreadyBoughtDialog").close(); repurchaseMode=true; openPurchaseDialog(); };\n$("buyDialog").addEventListener("close",()=>{repurchaseMode=false;});\n$("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
+$("alreadyBoughtCancel").onclick=()=>$("alreadyBoughtDialog").close();
+$("buyAgainButton").onclick=()=>{ $("alreadyBoughtDialog").close(); repurchaseMode=true; openPurchaseDialog(); };
+$("buyDialog").addEventListener("close",()=>{repurchaseMode=false;});
+$("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
 $("submitOrder").onclick=async()=>{
  const {data:{user}}=await db.auth.getUser();
  if(!user){$("buyDialog").close();$("authDialog").showModal();$("authMessage").textContent="আগে Login করো।";return}
