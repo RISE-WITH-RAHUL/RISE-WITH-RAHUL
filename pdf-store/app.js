@@ -57,10 +57,10 @@ function setAuthMode(mode){
 }
 
 function normalizeBdPhone(raw){
- let value=String(raw||"").trim().replace(/[\\s()-]/g,"");
- if(/^01[3-9]\\d{8}$/.test(value)) value="+88"+value;
- else if(/^8801[3-9]\\d{8}$/.test(value)) value="+"+value;
- return /^\\+8801[3-9]\\d{8}$/.test(value)?value:null;
+ let value=String(raw||"").trim().replace(/[\s()-]/g,"");
+ if(/^01[3-9]\d{8}$/.test(value)) value="+88"+value;
+ else if(/^8801[3-9]\d{8}$/.test(value)) value="+"+value;
+ return /^\+8801[3-9]\d{8}$/.test(value)?value:null;
 }
 function setAuthMethod(method){
  authMethod=method;
