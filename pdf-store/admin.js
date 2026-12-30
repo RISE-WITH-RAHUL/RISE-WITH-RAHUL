@@ -1,1 +1,68 @@
-const cfg=window.PROMPTORA_CONFIG||{};const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let currentUser;async function start(){if(!db){$("adminStatus").textContent="Supabase config missing";return}const {data:{user}}=await db.auth.getUser();currentUser=user;if(!user){$("adminStatus").textContent="Admin account দিয়ে Login করে আবার এই পেজ খোলো। Store-এ গিয়ে Login করো।";return}const {data:profile,error}=await db.from("profiles").select("role").eq("id",user.id).single();if(error||profile?.role!=="admin"){$("adminStatus").textContent="Access denied — এই account admin নয়।";return}$("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts()])}$("upload").onclick=async()=>{const file=$("pdfFile").files[0],title=$("title").value.trim(),price=Number($("price").value||50);if(!file||!title){$("uploadMsg").textContent="Title ও PDF file দাও।";return}if(file.type!=="application/pdf"){$("uploadMsg").textContent="শুধু PDF ফাইল আপলোড করো।";return}const path=currentUser.id+"/"+crypto.randomUUID()+".pdf";const up=await db.storage.from("pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});if(up.error){$("uploadMsg").textContent="Upload error: "+up.error.message;return}const ins=await db.from("products").insert({title,description:$("description").value.trim(),price,file_path:path,is_active:true}).select().single();if(ins.error){$("uploadMsg").textContent="PDF Storage-এ উঠেছে, কিন্তু product save হয়নি: "+ins.error.message+". File path: "+path;return}$("uploadMsg").textContent="PDF publish হয়েছে!";$("title").value="";$("description").value="";$("pdfFile").value="";await loadProducts()};async function loadOrders(){const {data,error}=await db.from("orders").select("id,user_id,product_id,sender_number,transaction_id,status,created_at").order("created_at",{ascending:false});if(error){$("orders").textContent="Orders load error: "+error.message;return}$("orders").innerHTML=(data||[]).map(o=>'<article style="padding:16px;margin:12px 0"><b>Order:</b> '+esc(o.id)+'<p>User: '+esc(o.user_id)+'<br>Product: '+esc(o.product_id)+'<br>Sender: '+esc(o.sender_number)+'<br>TrxID: '+esc(o.transaction_id)+'<br>Status: '+esc(o.status)+'</p>'+(o.status==="pending"?'<button data-approve="'+esc(o.id)+'">Approve</button> <button class="alt" data-reject="'+esc(o.id)+'">Reject</button>':'')+'</article>').join("")||"কোনো Order নেই।"}$("orders").onclick=async e=>{const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(!a&&!r)return;const id=(a||r).dataset.approve||(r&&r.dataset.reject);const order=(await db.from("orders").select("*").eq("id",id).single()).data;if(!order)return;if(a){const p=await db.from("purchases").insert({user_id:order.user_id,product_id:order.product_id,order_id:order.id});if(p.error){alert("Purchase access create failed: "+p.error.message);return}}const u=await db.from("orders").update({status:a?"approved":"rejected"}).eq("id",id);if(u.error){alert("Status update failed: "+u.error.message);return}await loadOrders()};async function loadProducts(){const {data,error}=await db.from("products").select("id,title,price,is_active,file_path").order("created_at",{ascending:false});if(error){$("library").textContent=error.message;return}$("library").innerHTML=(data||[]).map(p=>'<article style="padding:15px;margin:10px 0"><b>'+esc(p.title)+'</b> — ৳'+esc(p.price)+' — '+(p.is_active?"Published":"Hidden")+' <button data-toggle="'+esc(p.id)+'" data-active="'+String(p.is_active)+'">'+(p.is_active?"Hide":"Publish")+'</button></article>').join("")||"কোনো PDF নেই।"}$("library").onclick=async e=>{const b=e.target.closest("[data-toggle]");if(!b)return;const {error}=await db.from("products").update({is_active:b.dataset.active!=="true"}).eq("id",b.dataset.toggle);if(error){alert(error.message);return}await loadProducts()};start();
+const cfg=window.PROMPTORA_CONFIG||{};const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let currentUser,editingProduct=null,productsCache=[];
+async function start(){
+ if(!db){$("adminStatus").textContent="Supabase config missing";return}
+ const {data:{user}}=await db.auth.getUser();currentUser=user;
+ if(!user){$("adminStatus").textContent="Admin account দিয়ে Login করে আবার এই পেজ খোলো। Store-এ গিয়ে Login করো।";return}
+ const {data:profile,error}=await db.from("profiles").select("role").eq("id",user.id).single();
+ if(error||profile?.role!=="admin"){$("adminStatus").textContent="Access denied — এই account admin নয়।";return}
+ $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts()]);
+}
+$("upload").onclick=async()=>{
+ const file=$("pdfFile").files[0],title=$("title").value.trim(),price=Number($("price").value),originalPrice=Number($("originalPrice").value||500);
+ if(!file||!title){$("uploadMsg").textContent="Title ও PDF file দাও।";return}
+ if(file.type!=="application/pdf"){$("uploadMsg").textContent="শুধু PDF ফাইল আপলোড করো।";return}
+ if(!Number.isFinite(price)||price<0||!Number.isFinite(originalPrice)||originalPrice<0||originalPrice<price){$("uploadMsg").textContent="Offer price সঠিক দাও। আসল মূল্য Offer price-এর সমান বা বেশি হতে হবে।";return}
+ const path=currentUser.id+"/"+crypto.randomUUID()+".pdf";
+ const up=await db.storage.from("pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});
+ if(up.error){$("uploadMsg").textContent="Upload error: "+up.error.message;return}
+ const ins=await db.from("products").insert({title,description:$("description").value.trim(),price,original_price:originalPrice,file_path:path,is_active:true}).select().single();
+ if(ins.error){$("uploadMsg").textContent="PDF Storage-এ উঠেছে, কিন্তু product save হয়নি: "+ins.error.message+". File path: "+path;return}
+ $("uploadMsg").textContent="PDF publish হয়েছে!";$("title").value="";$("description").value="";$("price").value="50";$("originalPrice").value="500";$("pdfFile").value="";await loadProducts();
+};
+async function loadOrders(){
+ const {data,error}=await db.from("orders").select("id,user_id,product_id,sender_number,transaction_id,status,created_at").order("created_at",{ascending:false});
+ if(error){$("orders").textContent="Orders load error: "+error.message;return}
+ $("orders").innerHTML=(data||[]).map(o=>'<article style="padding:16px;margin:12px 0"><b>Order:</b> '+esc(o.id)+'<p>User: '+esc(o.user_id)+'<br>Product: '+esc(o.product_id)+'<br>Sender: '+esc(o.sender_number)+'<br>TrxID: '+esc(o.transaction_id)+'<br>Status: '+esc(o.status)+'</p>'+(o.status==="pending"?'<button data-approve="'+esc(o.id)+'">Approve</button> <button class="alt" data-reject="'+esc(o.id)+'">Reject</button>':'')+'</article>').join("")||"কোনো Order নেই।";
+}
+$("orders").onclick=async e=>{
+ const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(!a&&!r)return;
+ const id=(a||r).dataset.approve||(r&&r.dataset.reject);
+ const {data:order,error:orderError}=await db.from("orders").select("*").eq("id",id).single();
+ if(orderError||!order){alert("Order পাওয়া যায়নি: "+(orderError?.message||""));return}
+ if(a){
+  const existing=await db.from("purchases").select("id").eq("user_id",order.user_id).eq("product_id",order.product_id).limit(1);
+  if(existing.error){alert("Purchase check failed: "+existing.error.message);return}
+  if(!existing.data?.length){
+   const p=await db.from("purchases").insert({user_id:order.user_id,product_id:order.product_id,order_id:order.id});
+   if(p.error){alert("Purchase access create failed: "+p.error.message);return}
+  }
+ }
+ const u=await db.from("orders").update({status:a?"approved":"rejected"}).eq("id",id);
+ if(u.error){alert("Status update failed: "+u.error.message);return}
+ await loadOrders();
+};
+async function loadProducts(){
+ const {data,error}=await db.from("products").select("id,title,description,price,original_price,is_active,file_path").order("created_at",{ascending:false});
+ if(error){$("library").textContent="PDF Library load error: "+error.message;return}
+ productsCache=data||[];
+ $("library").innerHTML=productsCache.map(p=>'<article style="padding:15px;margin:10px 0"><b>'+esc(p.title)+'</b><p class="muted">'+esc(p.description||"")+'</p><p><strong>৳'+esc(p.price)+'</strong> <s class="muted">৳'+esc(p.original_price??"—")+'</s> · '+(p.is_active?"Published":"Hidden")+'</p><div class="admin-product-actions"><button data-edit="'+esc(p.id)+'">Edit</button><button class="alt" data-toggle="'+esc(p.id)+'" data-active="'+String(p.is_active)+'">'+(p.is_active?"Hide":"Publish")+'</button></div></article>').join("")||"কোনো PDF নেই।";
+}
+$("library").onclick=e=>{
+ const edit=e.target.closest("[data-edit]"),toggle=e.target.closest("[data-toggle]");
+ if(edit){editingProduct=productsCache.find(p=>String(p.id)===edit.dataset.edit);if(!editingProduct)return;$("editTitle").value=editingProduct.title||"";$("editDescription").value=editingProduct.description||"";$("editOriginalPrice").value=editingProduct.original_price??500;$("editPrice").value=editingProduct.price??50;$("editMsg").textContent="";$("editDialog").showModal();return}
+ if(toggle)toggleProduct(toggle);
+};
+async function toggleProduct(b){
+ const {error}=await db.from("products").update({is_active:b.dataset.active!=="true"}).eq("id",b.dataset.toggle);
+ if(error){alert(error.message);return}await loadProducts();
+}
+$("saveEdit").onclick=async()=>{
+ if(!editingProduct)return;
+ const title=$("editTitle").value.trim(),description=$("editDescription").value.trim(),original_price=Number($("editOriginalPrice").value),price=Number($("editPrice").value);
+ if(!title){$("editMsg").textContent="PDF title দাও।";return}
+ if(!Number.isFinite(price)||price<0||!Number.isFinite(original_price)||original_price<0||original_price<price){$("editMsg").textContent="Offer price সঠিক দাও। আসল মূল্য Offer price-এর সমান বা বেশি হতে হবে।";return}
+ const {error}=await db.from("products").update({title,description,price,original_price}).eq("id",editingProduct.id);
+ if(error){$("editMsg").textContent="Update হয়নি: "+error.message;return}
+ $("editMsg").textContent="Changes saved!";await loadProducts();setTimeout(()=>$("editDialog").close(),500);
+};
+start();
