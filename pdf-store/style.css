@@ -15,3 +15,5 @@
 #editDialog{max-width:460px}#editDialog label,.dbody label{display:grid;gap:7px;color:var(--muted);font-size:13px}#editDialog input{background:#0b1020;border:1px solid var(--line);border-radius:12px;color:white;padding:14px;width:100%}
 
 .password-wrap{position:relative;display:flex;align-items:center}.password-wrap input{padding-right:76px!important}.password-toggle{position:absolute;right:8px;padding:8px 11px;background:#252d49;font-size:12px}.text-button{padding:0;background:none;color:var(--cyan);text-decoration:underline;font-size:13px}.dbody #authSwitch{margin:0;color:var(--muted);font-size:13px}.dbody button:disabled{opacity:.55;cursor:wait}
+
+.header-account-action{white-space:nowrap}.header-account-action[hidden]{display:none}@media(max-width:600px){nav{gap:8px}.header-account-action{padding:9px 10px;font-size:11px}nav #authBtn{padding:9px 11px;font-size:12px}}
