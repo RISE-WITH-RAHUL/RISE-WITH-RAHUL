@@ -30,3 +30,23 @@
 #recoveryPanel h3{margin:0 0 4px}
 #recoveryMessage{font-size:13px;color:var(--cyan);margin:0}
 #forgotWrap{margin:0;text-align:right}
+
+/* Clean, single-screen authentication flow */
+[hidden]{display:none!important}
+#authDialog{width:min(92vw,430px);max-height:88vh;overflow:auto;border-radius:22px;box-shadow:0 24px 80px #0009}
+#authDialog .dhead{padding:20px 22px 14px;gap:12px}
+#authDialog .dhead h2{font-size:22px;line-height:1.25;margin:0}
+#authDialog .dhead button{padding:8px 11px;background:#252d49;flex:none}
+#authDialog .dbody{padding:22px;gap:14px}
+#authDialog .dbody>input,#authDialog .password-wrap input,#recoveryPanel input{min-height:48px;font-size:15px}
+#authDialog .actions{display:grid;grid-template-columns:1fr;gap:10px}
+#authDialog .actions button{min-height:47px}
+#authDialog #authSwitch{padding-top:4px;text-align:center;line-height:1.7}
+#authDialog #forgotWrap{text-align:center;padding-top:2px}
+#authDialog #recoveryPanel{padding:18px;gap:13px;margin:0;background:#0d1427;border-radius:16px}
+#authDialog #recoveryPanel h3{font-size:18px}
+#authDialog #recoveryPanel button{min-height:45px}
+#authDialog #recoveryPanel #backToLogin{margin-top:2px}
+#authDialog #authMessage{line-height:1.6;margin:0}
+#authDialog .password-wrap{width:100%}
+@media(max-width:480px){#authDialog .dbody{padding:18px}#authDialog .dhead{padding:17px 18px}}
