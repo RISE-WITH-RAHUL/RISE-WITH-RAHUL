@@ -4,10 +4,10 @@
  <h3>Password Recovery</h3>
  <input id="recoveryEmail" type="email" placeholder="Your Gmail address" autocomplete="email">
  <button type="button" id="sendRecovery">Send Recovery Code</button>
- <input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Email-এ পাওয়া ৬ সংখ্যার কোড">
- <input id="newPassword" type="password" autocomplete="new-password" placeholder="New password (minimum 6 characters)">
- <button type="button" id="verifyRecovery">Verify Code & Set Password</button>
+ <input id="recoveryCode" hidden inputmode="numeric" autocomplete="one-time-code" placeholder="Email-এ পাওয়া ৬ সংখ্যার কোড">
+ <input id="newPassword" hidden type="password" autocomplete="new-password" placeholder="New password (minimum 6 characters)">
+ <button type="button" id="verifyRecovery" hidden>Verify Code & Set Password</button>
  <button type="button" id="backToLogin" class="alt">Back to Login</button>
  <p id="recoveryMessage"></p>
 </section>
-<p id="authMessage"></p></div></dialog><dialog id="buyDialog"><form method="dialog" class="dhead"><h2>Purchase PDF</h2><button>✕</button></form><div class="dbody"><p id="buyTitle"></p><label>Payment method<select id="method"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label><p class="pay">Send Money: <b>01931190672</b> <button id="copyNumber" class="alt">Copy</button></p><input id="sender" placeholder="Your payment number"><input id="trx" placeholder="Transaction ID"><button id="submitOrder">Submit payment details</button><p id="orderMessage"></p></div></dialog><script src="./app.js?v=20261230-recovery1"></script></body></html>
+<p id="authMessage"></p></div></dialog><dialog id="buyDialog"><form method="dialog" class="dhead"><h2>Purchase PDF</h2><button>✕</button></form><div class="dbody"><p id="buyTitle"></p><label>Payment method<select id="method"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label><p class="pay">Send Money: <b>01931190672</b> <button id="copyNumber" class="alt">Copy</button></p><input id="sender" placeholder="Your payment number"><input id="trx" placeholder="Transaction ID"><button id="submitOrder">Submit payment details</button><p id="orderMessage"></p></div></dialog><script src="./app.js?v=20261230-recovery2"></script></body></html>
