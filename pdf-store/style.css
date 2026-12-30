@@ -212,3 +212,9 @@ button:active,.cta:active{transform:translateY(0)}
 .view-heading h3{margin:0 0 14px}
 .view-heading button{padding:8px 12px;font-size:12px}
 @media(max-width:600px){.account-shortcuts{display:grid;grid-template-columns:1fr 1fr}.account-shortcuts button{min-width:0;padding:12px 8px;font-size:12px}.account-view{padding:13px}}
+
+/* Payment instruction notice in purchase dialog */
+.payment-warning{padding:15px 16px;border:1px solid #9a7130;background:linear-gradient(145deg,#382b18,#211b17);border-radius:14px;color:#f9e8c2;line-height:1.55}
+.payment-warning strong{display:block;color:#ffd77a;font-size:14px;margin-bottom:9px}
+.payment-warning p{font-size:12px;margin:7px 0;color:#f3e6cb}
+.payment-warning b{color:#fff2b5}
