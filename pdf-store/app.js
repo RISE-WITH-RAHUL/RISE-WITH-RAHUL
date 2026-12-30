@@ -69,36 +69,51 @@ async function auth(mode){
 }
 $("signIn").onclick=()=>auth("in");$("signUp").onclick=()=>auth("up");
 
+
 $("showForgot").onclick=()=>{
  $("recoveryPanel").hidden=false;
  $("recoveryEmail").value=$("email").value.trim();
- $("recoveryMessage").textContent="Gmail address দিয়ে Recovery Code পাঠাও।";
+ $("recoveryMessage").textContent="তোমার Gmail-এ Password Reset লিংক পাঠাও।";
+ $("recoveryCode").hidden=true;$("newPassword").hidden=true;$("verifyRecovery").hidden=true;
+ $("sendRecovery").hidden=false;$("backToLogin").hidden=false;$("sendRecovery").textContent="Send Reset Link";
 };
 $("backToLogin").onclick=()=>{$("recoveryPanel").hidden=true;$("recoveryMessage").textContent="";};
 $("sendRecovery").onclick=async()=>{
  const email=$("recoveryEmail").value.trim();
  if(!email){$("recoveryMessage").textContent="তোমার Gmail address দাও।";return}
  $("sendRecovery").disabled=true;
- const {error}=await db.auth.resetPasswordForEmail(email);
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
  $("sendRecovery").disabled=false;
- $("recoveryMessage").textContent=error?"ইমেইল পাঠানো যায়নি: "+error.message:"Recovery email পাঠানো হয়েছে। Inbox/Spam চেক করে ৬ সংখ্যার কোড দাও।";
+ $("recoveryMessage").textContent=error?"Reset link পাঠানো যায়নি: "+error.message:"Reset link পাঠানো হয়েছে। Gmail-এর Inbox/Spam থেকে লিংকে ক্লিক করো।";
 };
+async function showNewPasswordForm(){
+ $("authDialog").showModal();$("recoveryPanel").hidden=false;
+ $("recoveryEmail").hidden=true;$("recoveryCode").hidden=true;$("sendRecovery").hidden=true;$("backToLogin").hidden=true;
+ $("newPassword").hidden=false;$("verifyRecovery").hidden=false;
+ $("recoveryMessage").textContent="নতুন পাসওয়ার্ড লিখে সেট করো।";
+}
 $("verifyRecovery").onclick=async()=>{
- const email=$("recoveryEmail").value.trim(),token=$("recoveryCode").value.trim(),password=$("newPassword").value;
- if(!email||!token||!password){$("recoveryMessage").textContent="ইমেইল, কোড ও নতুন পাসওয়ার্ড পূরণ করো।";return}
- if(password.length<6){$("recoveryMessage").textContent="নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
+ const password=$("newPassword").value;
+ if(!password||password.length<6){$("recoveryMessage").textContent="নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
  $("verifyRecovery").disabled=true;
- const verified=await db.auth.verifyOtp({email,token,type:"recovery"});
- if(verified.error){$("verifyRecovery").disabled=false;$("recoveryMessage").textContent="কোড যাচাই হয়নি: "+verified.error.message;return}
- const changed=await db.auth.updateUser({password});
+ const {error}=await db.auth.updateUser({password});
  $("verifyRecovery").disabled=false;
- if(changed.error){$("recoveryMessage").textContent="পাসওয়ার্ড বদলানো যায়নি: "+changed.error.message;return}
+ if(error){$("recoveryMessage").textContent="পাসওয়ার্ড বদলানো যায়নি: "+error.message;return}
+ const email=$("recoveryEmail").value.trim();
  await db.auth.signOut();
- $("recoveryPanel").hidden=true;
+ $("recoveryPanel").hidden=true;$("recoveryEmail").hidden=false;$("recoveryCode").hidden=false;
+ $("sendRecovery").hidden=false;$("backToLogin").hidden=false;$("newPassword").hidden=false;$("verifyRecovery").hidden=false;
  $("email").value=email;$("password").value="";setAuthMode("in");
+ $("authDialog").showModal();
  $("authMessage").textContent="পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে Login করো।";
 };
-
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"&&session){
+  $("recoveryEmail").value=session.user?.email||"";
+  showNewPasswordForm();
+ }
+});
 $("authSwitch").onclick=e=>{if(e.target.id==="showSignup")setAuthMode("up");if(e.target.id==="showLogin")setAuthMode("in")};
 $("togglePassword").onclick=()=>{
  const field=$("password"),show=field.type==="password";
