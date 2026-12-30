@@ -218,3 +218,18 @@ button:active,.cta:active{transform:translateY(0)}
 .payment-warning strong{display:block;color:#ffd77a;font-size:14px;margin-bottom:9px}
 .payment-warning p{font-size:12px;margin:7px 0;color:#f3e6cb}
 .payment-warning b{color:#fff2b5}
+
+/* Clear semantic colors for account actions and nickname feedback */
+.account-menu #menuSaveUsername{background:linear-gradient(120deg,#087f5b,#16a879);color:#fff;box-shadow:0 4px 12px #087f5b44}
+.account-menu #menuSignOut{background:linear-gradient(120deg,#a92d3c,#e34b5b);color:#fff}
+.account-menu .nickname-display{background:linear-gradient(120deg,#173c59,#17617a);border-color:#2a9ac0;color:#d8f7ff}
+.account-panel #copyUserId{background:#34445f;color:#e4edff}
+.username-settings small{color:#cbd5e8;letter-spacing:0}
+.username-status{padding:9px 11px;border-radius:9px;font-size:12px;font-weight:750;line-height:1.55;margin:8px 0 0!important;letter-spacing:0;border:1px solid transparent}
+.username-status.is-warning{background:#493515;color:#ffe08a;border-color:#a87925}
+.username-status.is-success{background:#123e32;color:#91f2c9;border-color:#238765}
+.username-status.is-danger{background:#4a1d28;color:#ffabb6;border-color:#b63b50}
+.customer-review-form button{background:linear-gradient(120deg,#087f5b,#16a879)}
+.history-row .status-approved{background:#123e32;color:#91f2c9}
+.history-row .status-rejected{background:#4a1d28;color:#ffabb6}
+.history-row .status-pending{background:#493515;color:#ffe08a}
