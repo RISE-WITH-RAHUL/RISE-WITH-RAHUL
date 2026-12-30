@@ -51,6 +51,15 @@ $("authBtn").onclick=()=>{
   }
  }else $("authDialog").showModal();
 };
+
+document.addEventListener("click",e=>{
+ const menu=$("accountMenu");
+ const trigger=$("authBtn");
+ if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target)){
+  menu.hidden=true;
+  $("nicknameEditArea").hidden=true;
+ }
+});
 $("search").oninput=render;
 let authMode="in";
 
