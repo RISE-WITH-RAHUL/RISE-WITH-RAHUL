@@ -1,7 +1,14 @@
 const cfg=window.PROMPTORA_CONFIG||{};
 const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let products=[],selected=null,currentUser=null,ownedIds=new Set(),pendingIds=new Set();
+let products=[],selected=null,currentUser=null,ownedIds=new Set(),pendingIds=new Set(),supportOpenAfterLogin=false;
+function openSupportWidget(){
+ if(!currentUser){supportOpenAfterLogin=true;setAuthMode("in");$("authMessage").textContent="Customer Service ব্যবহার করতে আগে Login করো।";$("authDialog").showModal();return}
+ $("supportWidget").hidden=false;$("supportFab").classList.add("is-open");loadCustomerSupport();
+}
+function closeSupportWidget(){$("supportWidget").hidden=true;$("supportFab").classList.remove("is-open")}
+$("supportFab").onclick=()=>{if($("supportWidget").hidden)openSupportWidget();else closeSupportWidget()};
+$("supportWidgetClose").onclick=closeSupportWidget;
 $("year").textContent=new Date().getFullYear();
 const money=n=>"৳"+Number(n||0).toLocaleString("en-BD");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -65,7 +72,7 @@ async function auth(mode){
  $("signIn").disabled=false;$("signUp").disabled=false;
  if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
  if(mode==="in"){
-  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(selected)openPurchaseDialog();
+  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(supportOpenAfterLogin){supportOpenAfterLogin=false;$("supportWidget").hidden=false;$("supportFab").classList.add("is-open");await loadCustomerSupport()}if(selected)openPurchaseDialog();
  }else{
   await db.auth.signOut();
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
