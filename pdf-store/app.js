@@ -232,8 +232,8 @@ async function loadDashboard(){
  $("myFiles").onclick=async e=>{
   const b=e.target.closest("[data-download]");if(!b)return;const item=owned[Number(b.dataset.download)];
   if(!item?.products?.file_path){alert("PDF file path পাওয়া যায়নি।");return}
-  b.disabled=true;b.textContent="Preparing…";const {data,error}=await db.storage.from("pdfs").createSignedUrl(item.products.file_path,120);
-  b.disabled=false;b.textContent="Download PDF";if(error){alert("Download হয়নি: "+error.message);return}window.open(data.signedUrl,"_blank");
+  b.disabled=true;b.textContent="Preparing…";const fileName=(String(item.products?.title||"RISE-WITH-RAHUL-PDF").replace(/[\\/:*?"<>|]+/g,"-").trim()||"RISE-WITH-RAHUL-PDF")+".pdf";const {data,error}=await db.storage.from("pdfs").createSignedUrl(item.products.file_path,120,{download:fileName});
+  b.disabled=false;b.textContent="Download PDF";if(error){alert("Download হয়নি: "+error.message);return}const link=document.createElement("a");link.href=data.signedUrl;link.download=fileName;link.rel="noopener";document.body.appendChild(link);link.click();link.remove();
  };
  $("orderHistory").innerHTML=orderRes.error?'<p>Order History লোড হয়নি: '+esc(orderRes.error.message)+'</p>':orders.map(o=>{
   const p=products.find(x=>String(x.id)===String(o.product_id));const dt=o.created_at?new Date(o.created_at).toLocaleString("en-BD"):"";
