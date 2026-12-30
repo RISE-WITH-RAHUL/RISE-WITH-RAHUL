@@ -331,9 +331,18 @@ async function submitPdfReview(card){
  msg.textContent="ধন্যবাদ! তোমার রিভিউ প্রকাশিত হয়েছে।";
  await loadPublicReviews();
 }
+function showAccountView(view){
+ $("myLibraryView").hidden=view!=="library";
+ $("orderHistoryView").hidden=view!=="orders";
+ if(view){$("accountPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+}
+$("openMyLibrary").onclick=()=>showAccountView("library");
+$("openOrderHistory").onclick=()=>showAccountView("orders");
+document.querySelectorAll(".close-account-view").forEach(btn=>btn.onclick=()=>showAccountView(""));
+
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;
+ $("accountPanel").hidden=false;showAccountView("");$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;
   const [purchaseRes,orderRes,myReviewRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
