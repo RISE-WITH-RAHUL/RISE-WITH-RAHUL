@@ -93,7 +93,19 @@ async function saveUsername(){
  btn.disabled=true;msg.textContent="সেভ হচ্ছে…";
  const {data,error}=await db.rpc("set_my_username",{p_username:value});
  btn.disabled=false;
- if(error){msg.textContent=error.message.toLowerCase().includes("duplicate")||error.code==="23505"?"এই Username আগে থেকেই নেওয়া হয়েছে। অন্যটি দাও।":"সেভ হয়নি: "+error.message;await refreshUsernameStatus();return}
+ if(error){
+  const lower=String(error.message||"").toLowerCase();
+  if(lower.includes("১৫ দিন")||lower.includes("15 days")||lower.includes("username পরিবর্তন")){
+   alert("Username ১৫ দিনে একবার পরিবর্তন করা যাবে। পরবর্তী পরিবর্তনের তারিখ My Account-এ দেখো।");
+   msg.textContent="এখনো পরিবর্তনের সময় হয়নি।";
+  }else if(lower.includes("already taken")||lower.includes("ইতিমধ্যে")||error.code==="23505"){
+   alert("এই Username ইতিমধ্যে নেওয়া হয়েছে। অন্য একটি নাম বেছে নাও।");
+   msg.textContent="অন্য Username দিয়ে চেষ্টা করো।";
+  }else{
+   msg.textContent="সেভ হয়নি: "+error.message;
+  }
+  await refreshUsernameStatus();return;
+ }
  currentUsername=String(data||value);
  $("usernameInput").value=currentUsername;
  msg.textContent="Username সফলভাবে সেভ হয়েছে!";
