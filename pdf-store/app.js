@@ -26,7 +26,7 @@ function render(){
   return '<article><div class="cover">✧ PDF</div><div class="pbody"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||"RISE WITH RAHUL learning resource")+'</p>'+priceHtml+state+button+'</div></article>';
  }).join("")||'<p>কোনো PDF পাওয়া যায়নি।</p>';
 }
-function updateAccountButton(){$("authBtn").textContent=currentUser?"My Account":"Login";$("accountPanel").hidden=!currentUser}
+function updateAccountButton(){$("authBtn").textContent=currentUser?"My Account":"Login";$("accountPanel").hidden=!currentUser;$("switchAccountBtn").hidden=!currentUser;$("headerSignOut").hidden=!currentUser}
 $("search").oninput=render;
 $("authBtn").onclick=()=>{if(currentUser){$("accountPanel").hidden=!$("accountPanel").hidden;if(!$("accountPanel").hidden){$("accountPanel").scrollIntoView({behavior:"smooth"});loadDashboard()}}else $("authDialog").showModal()};
 let authMode="in";
@@ -63,7 +63,21 @@ $("togglePassword").onclick=()=>{
  field.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show";
  $("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");
 };
-$("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}currentUser=null;ownedIds.clear();pendingIds.clear();updateAccountButton();$("myFiles").innerHTML="";$("orderHistory").innerHTML="";$("accountPanel").hidden=true;render()};
+async function logoutCurrentAccount(){
+ const {error}=await db.auth.signOut();
+ if(error){alert("Logout হয়নি: "+error.message);return false}
+ currentUser=null;ownedIds.clear();pendingIds.clear();updateAccountButton();
+ $("myFiles").innerHTML="";$("orderHistory").innerHTML="";$("accountPanel").hidden=true;
+ render();return true;
+}
+$("signOut").onclick=logoutCurrentAccount;
+$("headerSignOut").onclick=logoutCurrentAccount;
+$("switchAccountBtn").onclick=async()=>{
+ const ok=await logoutCurrentAccount();if(!ok)return;
+ $("email").value="";$("password").value="";setAuthMode("in");
+ $("authMessage").textContent="অন্য অ্যাকাউন্টে প্রবেশ করতে Email ও Password দিয়ে Login করো।";
+ $("authDialog").showModal();
+};
 function openPurchaseDialog(){
  if(!selected)return;
  $("buyTitle").textContent=selected.title+" — "+money(selected.price??50);
