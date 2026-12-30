@@ -228,6 +228,7 @@ $("copyUserId").onclick=async()=>{try{await navigator.clipboard.writeText(curren
 function openPurchaseDialog(){
  if(!selected)return;
  $("buyTitle").textContent=selected.title+" — "+money(selected.price??50);
+ $("buyAmountNotice").textContent=money(selected.price??50);
  $("orderMessage").textContent="";
  $("buyDialog").showModal();
 }
