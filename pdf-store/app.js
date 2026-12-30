@@ -50,6 +50,7 @@ async function auth(mode){
  if(mode==="in"){
   currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();
  }else{
+  await db.auth.signOut();
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
   $("email").value=email;$("password").value=password;setAuthMode("in");
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন Email ও Password দিয়ে Login করো।";
