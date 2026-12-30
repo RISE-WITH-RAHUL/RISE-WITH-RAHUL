@@ -233,3 +233,41 @@ button:active,.cta:active{transform:translateY(0)}
 .history-row .status-approved{background:#123e32;color:#91f2c9}
 .history-row .status-rejected{background:#4a1d28;color:#ffabb6}
 .history-row .status-pending{background:#493515;color:#ffe08a}
+
+
+/* RISE WITH RAHUL — refined premium storefront */
+:root{--bg:#080b14;--panel:#101827;--line:#26354b;--muted:#a7b3c8;--cyan:#78d9df;--gold:#d9b875;--cream:#f5f0e6}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(115,91,160,.24),transparent 48%),radial-gradient(ellipse at 100% 45%,rgba(38,105,128,.10),transparent 38%),#080b14;color:#f6f4ef;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:.005em}
+header{background:rgba(8,11,20,.91);backdrop-filter:blur(18px);border-bottom:1px solid rgba(217,184,117,.17);box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.brand{font-size:15px;letter-spacing:.12em}.brand span{color:var(--gold)}
+nav a{font-size:13px;font-weight:650;letter-spacing:.035em;transition:color .2s}nav a:hover{color:var(--gold)}
+.hero{position:relative;isolation:isolate;padding:clamp(82px,11vw,138px) 20px 128px}
+.hero:before{content:"";position:absolute;z-index:-1;left:50%;top:18%;width:min(660px,90vw);height:360px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(119,99,183,.17),transparent 68%);pointer-events:none}
+.hero small,.reviews-heading>small{color:var(--gold);font-size:10px;letter-spacing:.27em;text-transform:uppercase}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(43px,7.4vw,82px);line-height:1.08;letter-spacing:-.045em;text-shadow:0 8px 40px rgba(0,0,0,.25)}
+.hero em{background:linear-gradient(100deg,#f2dfb7 0%,#d5b675 45%,#a9dfe3 100%);background-clip:text;color:transparent}
+.hero p{color:#b4bfd0;font-size:16px;line-height:1.85}
+.hero .cta{display:inline-flex;align-items:center;justify-content:center;min-height:49px;padding:13px 23px;border:1px solid rgba(242,220,177,.42);background:linear-gradient(115deg,#b18b4f,#e1c58d);color:#17130c;font-weight:850;letter-spacing:.025em;box-shadow:0 10px 28px rgba(177,139,79,.2)}
+#library,.reviews-section{scroll-margin-top:88px}#library{padding-top:34px}
+.heading h2,.reviews-heading h2,.account-panel h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.025em}
+.heading h2:after,.reviews-heading h2:after{content:"";display:block;width:48px;height:2px;margin-top:12px;background:linear-gradient(90deg,var(--gold),transparent)}
+.heading input{background:#0e1725;border:1px solid #34445a;border-radius:13px;transition:border-color .2s,box-shadow .2s}
+.heading input:focus,.dbody input:focus,.dbody select:focus{outline:none;border-color:#c5a66d;box-shadow:0 0 0 3px rgba(197,166,109,.13)}
+#status{background:rgba(16,24,39,.65);border-color:#34445a;color:#c1cad8}
+.products{gap:22px}
+.products article,.review-card{background:linear-gradient(150deg,rgba(25,35,52,.98),rgba(12,19,31,.98));border:1px solid rgba(180,195,214,.13);box-shadow:0 12px 34px rgba(0,0,0,.16);transition:transform .22s,border-color .22s,box-shadow .22s}
+.products article:hover,.review-card:hover{transform:translateY(-4px);border-color:rgba(217,184,117,.38);box-shadow:0 18px 42px rgba(0,0,0,.27),0 0 24px rgba(217,184,117,.045)}
+.cover{background:linear-gradient(135deg,#202c43,#493e58)}
+.pbody{padding:19px}.pbody h3{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.35;color:#f5f0e6}.pbody p{color:#aebbd0;line-height:1.75}
+.price,.sale-price strong{color:#e4c78f}.discount{background:rgba(217,184,117,.13);color:#e9cb91;border-color:rgba(217,184,117,.3)}
+.pbody button{background:linear-gradient(115deg,#b18b4f,#e1c58d);color:#17130c;box-shadow:0 7px 18px rgba(177,139,79,.15)}.pbody button:hover{box-shadow:0 9px 24px rgba(177,139,79,.28)}
+.owned-tag{background:rgba(32,201,151,.1);color:#8ee4c4;border-color:rgba(32,201,151,.25)}.pending-tag{background:rgba(242,184,75,.1);color:#f4d18b;border-color:rgba(242,184,75,.25)}
+.reviews-section{padding-top:50px}.reviews-heading h2{font-size:clamp(28px,4vw,38px)}.reviews-heading p{color:#b1bdcf;line-height:1.85}
+.review-card{padding:22px;border-radius:18px}.review-card .review-stars{color:#e4bd72;text-shadow:0 0 14px rgba(228,189,114,.18)}.review-card b{color:#f5f0e6;font-size:14px}.review-card p{color:#c3ccda;line-height:1.8}.review-card small{color:#aebbd0;background:#1b2a3d;border-color:#35465d}.verified-badge{color:#9ce5c7;background:rgba(32,201,151,.1);border-color:rgba(32,201,151,.25)}
+.account-panel,.account-view,.owned-card{background:linear-gradient(145deg,#172235,#0c1421);border-color:rgba(217,184,117,.19);box-shadow:0 16px 40px rgba(0,0,0,.18)}
+.account-stats article{background:rgba(8,14,24,.62);border-color:#2b3a50}.account-stats strong{color:#e6c98f}.account-stats span{letter-spacing:.025em}
+button,.cta{border-radius:12px}.alt{background:linear-gradient(120deg,#34465e,#4a5d76);color:#f5f0e6}#authBtn{background:linear-gradient(115deg,#b18b4f,#e1c58d);color:#17130c}
+dialog{background:linear-gradient(145deg,#172235,#0d1522);border-color:rgba(217,184,117,.27);box-shadow:0 28px 90px #000b}.dhead{border-bottom-color:rgba(217,184,117,.16)}.dhead h2{font-family:Georgia,"Times New Roman",serif}
+footer{border-top:1px solid rgba(217,184,117,.12);line-height:1.8}.footer-admin{border-color:rgba(217,184,117,.3);background:rgba(217,184,117,.08);color:#e8d3a7}
+@media(max-width:600px){.hero{padding:82px 18px 92px}.hero h1{font-size:clamp(42px,11vw,58px)}#library{padding-left:15px;padding-right:15px}.pbody{padding:16px}}
+@media(prefers-reduced-motion:reduce){.products article,.review-card,button,.cta{transition:none;transform:none}}
