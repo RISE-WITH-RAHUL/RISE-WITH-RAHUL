@@ -5,7 +5,7 @@ async function start(){
  if(!user){$("adminStatus").textContent="Admin account দিয়ে Login করে আবার এই পেজ খোলো। Store-এ গিয়ে Login করো।";return}
  const {data:profile,error}=await db.from("profiles").select("role").eq("id",user.id).single();
  if(error||profile?.role!=="admin"){$("adminStatus").textContent="Access denied — এই account admin নয়।";return}
- $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts()]);
+ $("adminStatus").textContent="Admin access verified";$("panel").hidden=false;await Promise.all([loadOrders(),loadProducts(),loadSupportInbox()]);
 }
 $("upload").onclick=async()=>{
  const file=$("pdfFile").files[0],title=$("title").value.trim(),price=Number($("price").value),originalPrice=Number($("originalPrice").value||500);
@@ -40,6 +40,42 @@ $("orders").onclick=async e=>{
  const u=await db.from("orders").update({status:a?"approved":"rejected"}).eq("id",id);
  if(u.error){alert("Status update failed: "+u.error.message);return}
  await loadOrders();
+};
+let selectedSupportThread=null;
+async function loadSupportInbox(){
+ const {data:threads,error}=await db.from("support_conversations").select("id,user_id,status,updated_at").order("updated_at",{ascending:false}).limit(100);
+ if(error){$("supportInbox").textContent="Support load error: "+error.message;return}
+ $("supportInbox").innerHTML=(threads||[]).map(t=>'<button class="support-thread-item" data-support-thread="'+esc(t.id)+'"><b>'+esc(t.status==="open"?"Open conversation":"Closed conversation")+'</b><p class="muted">'+esc(t.user_id)+'</p><small>'+esc(new Date(t.updated_at).toLocaleString("en-BD"))+'</small></button>').join("")||'<p class="muted">এখনো কোনো support message নেই।</p>';
+ if(selectedSupportThread){const latest=(threads||[]).find(t=>t.id===selectedSupportThread.id);if(latest)selectedSupportThread=latest;else selectedSupportThread=null}
+ if(selectedSupportThread)await loadAdminSupportMessages();
+}
+async function loadAdminSupportMessages(){
+ if(!selectedSupportThread)return;
+ const {data:msgs,error}=await db.from("support_messages").select("id,sender_id,body,created_at").eq("conversation_id",selectedSupportThread.id).order("created_at",{ascending:true}).limit(150);
+ if(error){$("adminSupportStatus").textContent="Messages load error: "+error.message;return}
+ $("adminSupportStatus").textContent="Customer: "+selectedSupportThread.user_id+" · "+selectedSupportThread.status;
+ $("adminSupportMessages").innerHTML=(msgs||[]).map(m=>'<div class="support-message '+(m.sender_id===currentUser.id?'mine':'theirs')+'"><p>'+esc(m.body)+'</p><small>'+esc(new Date(m.created_at).toLocaleString("en-BD"))+'</small></div>').join("")||'<p class="muted">কোনো মেসেজ নেই।</p>';
+ $("adminSupportMessages").scrollTop=$("adminSupportMessages").scrollHeight;
+ $("adminSupportInput").disabled=selectedSupportThread.status!=="open";
+ $("adminSupportSend").disabled=selectedSupportThread.status!=="open";
+ $("adminSupportClose").disabled=selectedSupportThread.status!=="open";
+}
+$("supportInbox").onclick=async e=>{const b=e.target.closest("[data-support-thread]");if(!b)return;const {data,error}=await db.from("support_conversations").select("id,user_id,status,updated_at").eq("id",b.dataset.supportThread).single();if(error){alert(error.message);return}selectedSupportThread=data;await loadAdminSupportMessages()};
+$("adminSupportRefresh").onclick=loadSupportInbox;
+$("adminSupportSend").onclick=async()=>{
+ if(!selectedSupportThread||selectedSupportThread.status!=="open")return;
+ const body=$("adminSupportInput").value.trim();if(!body)return;
+ $("adminSupportSend").disabled=true;
+ const {error}=await db.from("support_messages").insert({conversation_id:selectedSupportThread.id,sender_id:currentUser.id,body});
+ $("adminSupportSend").disabled=false;
+ if(error){$("adminSupportStatus").textContent="Reply পাঠানো যায়নি: "+error.message;return}
+ $("adminSupportInput").value="";await loadAdminSupportMessages();await loadSupportInbox();
+};
+$("adminSupportClose").onclick=async()=>{
+ if(!selectedSupportThread||!confirm("এই conversation বন্ধ করবে?"))return;
+ const {error}=await db.from("support_conversations").update({status:"closed"}).eq("id",selectedSupportThread.id);
+ if(error){$("adminSupportStatus").textContent="Close হয়নি: "+error.message;return}
+ selectedSupportThread.status="closed";await loadSupportInbox();await loadAdminSupportMessages();
 };
 async function loadProducts(){
  const {data,error}=await db.from("products").select("id,title,description,price,original_price,is_active,file_path").order("created_at",{ascending:false});
