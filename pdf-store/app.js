@@ -1,7 +1,7 @@
 const cfg=window.PROMPTORA_CONFIG||{};
 const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let products=[],selected=null,currentUser=null,currentUsername="",ownedIds=new Set(),pendingIds=new Set(),supportOpenAfterLogin=false;
+let products=[],selected=null,currentUser=null,currentUsername="",ownedIds=new Set(),pendingIds=new Set(),supportOpenAfterLogin=false,repurchaseMode=false;
 function openSupportWidget(){
  if(!currentUser){supportOpenAfterLogin=true;setAuthMode("in");$("authMessage").textContent="Customer Service ব্যবহার করতে আগে Login করো।";$("authDialog").showModal();return}
  $("supportWidget").hidden=false;$("supportFab").classList.add("is-open");loadCustomerSupport();
@@ -29,7 +29,7 @@ function render(){
   const old=Number(p.original_price||0),price=Number(p.price??50);
   const priceHtml=old>price?'<div class="sale-price"><strong>'+money(price)+'</strong><span class="old-price">'+money(old)+'</span><span class="discount">OFFER</span></div>':'<div class="price">'+money(price)+'</div>';
   const state=owned?'<span class="product-state owned-tag">✓ Already purchased — My Account থেকে Download করো</span>':pending?'<span class="product-state pending-tag">⏳ Purchase request pending</span>':'';
-  const button=owned?'<button disabled>Purchased</button>':pending?'<button disabled>Request Pending</button>':'<button data-id="'+esc(id)+'">Get this PDF</button>';
+  const button=owned?'<button data-owned-id="'+esc(id)+'">Purchased</button>':pending?'<button disabled>Request Pending</button>':'<button data-id="'+esc(id)+'">Get this PDF</button>';
   const cover=p.cover_path?db.storage.from('covers').getPublicUrl(p.cover_path).data.publicUrl:'';
   return '<article><div class="cover">'+(cover?'<img src="'+esc(cover)+'" alt="'+esc(p.title)+' cover" loading="lazy" decoding="async">':'✧ PDF')+'</div><div class="pbody"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||"RISE WITH RAHUL learning resource")+'</p>'+priceHtml+state+button+'</div></article>';
  }).join("")||'<p>কোনো PDF পাওয়া যায়নি।</p>';
@@ -246,7 +246,7 @@ $("menuSignOut").onclick=logoutCurrentAccount;
 $("copyUserId").onclick=async()=>{try{await navigator.clipboard.writeText(currentUser.id);$("copyUserId").textContent="Copied!";setTimeout(()=>$("copyUserId").textContent="Copy ID",1500)}catch(e){alert("User ID: "+currentUser.id)}};
 function openPurchaseDialog(){
  if(!selected)return;
- $("buyTitle").textContent=selected.title+" — "+money(selected.price??50);
+ $("buyTitle").textContent=(repurchaseMode?"আবার কিনুন: ":"")+selected.title+" — "+money(selected.price??50);
  $("buyAmountNotice").textContent=money(selected.price??50);
  $("orderMessage").textContent="";
  $("buyDialog").showModal();
@@ -263,7 +263,7 @@ $("products").onclick=e=>{
  }
  openPurchaseDialog();
 };
-$("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
+$("alreadyBoughtCancel").onclick=()=>$("alreadyBoughtDialog").close();\n$("buyAgainButton").onclick=()=>{ $("alreadyBoughtDialog").close(); repurchaseMode=true; openPurchaseDialog(); };\n$("buyDialog").addEventListener("close",()=>{repurchaseMode=false;});\n$("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
 $("submitOrder").onclick=async()=>{
  const {data:{user}}=await db.auth.getUser();
  if(!user){$("buyDialog").close();$("authDialog").showModal();$("authMessage").textContent="আগে Login করো।";return}
@@ -274,7 +274,7 @@ $("submitOrder").onclick=async()=>{
   db.from("orders").select("id").eq("product_id",selected.id).eq("user_id",user.id).eq("status","pending").limit(1)
  ]);
  if(pCheck.error||oCheck.error){$("orderMessage").textContent="যাচাই করা যায়নি: "+(pCheck.error||oCheck.error).message;return}
- if((pCheck.data||[]).length){ownedIds.add(pid);$("orderMessage").textContent="এই PDF তুমি আগেই কিনেছ। My Account থেকে Download করো।";render();return}
+ if((pCheck.data||[]).length&&!repurchaseMode){ownedIds.add(pid);$("orderMessage").textContent="এই PDF তুমি আগেই কিনেছ। My Account থেকে Download করো।";render();return}
  if((oCheck.data||[]).length){pendingIds.add(pid);$("orderMessage").textContent="এই PDF-এর একটি Purchase Request আগেই Pending আছে।";render();return}
  const sender=$("sender").value.trim(),trx=$("trx").value.trim();
  if(!sender||!trx){$("orderMessage").textContent="Payment number ও Transaction ID দাও।";return}
@@ -282,7 +282,7 @@ $("submitOrder").onclick=async()=>{
  if(!Number.isFinite(amount)||amount<0){$("orderMessage").textContent="PDF-এর মূল্য সঠিক নয়।";return}
  const {error}=await db.from("orders").insert({user_id:user.id,product_id:selected.id,amount,payment_method:$("method").value,sender_number:sender,transaction_id:trx,status:"pending"});
  $("orderMessage").textContent=error?"Submit হয়নি: "+error.message:"Order জমা হয়েছে। Admin যাচাই করার পর Dashboard-এ আপডেট দেখতে পাবে।";
- if(!error){pendingIds.add(pid);$("sender").value="";$("trx").value="";render();await loadDashboard()}
+ if(!error){pendingIds.add(pid);repurchaseMode=false;$("sender").value="";$("trx").value="";render();await loadDashboard()}
 };
 
 let customerSupportConversation=null;
