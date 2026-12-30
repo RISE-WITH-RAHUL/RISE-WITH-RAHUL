@@ -38,7 +38,7 @@ function updateAccountButton(){
  $("authBtn").textContent=currentUser?"My Account":"Login";
  $("accountPanel").hidden=!currentUser;
  $("accountMenu").hidden=true;
- $("menuAccountEmail").textContent=currentUser?.email||"";
+ $("menuAccountEmail").textContent=currentUser?.email||"";\n $("menuUsernameInput").value=currentUsername||"";
 }
 $("authBtn").onclick=()=>{
  if(currentUser){
@@ -65,6 +65,8 @@ function setAuthMode(mode){
 }
 
 async function ensureUsername(user){
+ const {data:profile,error:profileError}=await db.from("profiles").select("username").eq("id",user.id).maybeSingle();
+ if(!profileError&&String(profile?.username||"").trim()) return String(profile.username);
  const preferred=String(user?.user_metadata?.preferred_username||"").trim();
  if(preferred){
   const {data,error}=await db.rpc("set_my_username",{p_username:preferred});
@@ -75,7 +77,7 @@ async function ensureUsername(user){
  return String(data||"");
 }
 async function refreshUsernameStatus(){
- const msg=$("usernameMessage");
+ const msg=$("menuUsernameMessage");
  const {data,error}=await db.rpc("get_my_username_status");
  if(error){msg.textContent="Username status লোড হয়নি: "+error.message;return}
  const status=typeof data==="string"?JSON.parse(data):data;
@@ -87,8 +89,8 @@ async function refreshUsernameStatus(){
  }
 }
 async function saveUsername(){
- const value=$("usernameInput").value.trim();
- const msg=$("usernameMessage"),btn=$("saveUsername");
+ const value=$("menuUsernameInput").value.trim();
+ const msg=$("menuUsernameMessage"),btn=$("menuSaveUsername");
  if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value)){msg.textContent="৩–২০ অক্ষর: ইংরেজি অক্ষর দিয়ে শুরু, এরপর অক্ষর/সংখ্যা/_ ব্যবহার করো।";return}
  btn.disabled=true;msg.textContent="সেভ হচ্ছে…";
  const {data,error}=await db.rpc("set_my_username",{p_username:value});
@@ -107,12 +109,12 @@ async function saveUsername(){
   await refreshUsernameStatus();return;
  }
  currentUsername=String(data||value);
- $("usernameInput").value=currentUsername;
+ $("menuUsernameInput").value=currentUsername;
  msg.textContent="Username সফলভাবে সেভ হয়েছে!";
  await refreshUsernameStatus();
  await loadPublicReviews();
 }
-$("saveUsername").onclick=saveUsername;
+$("menuSaveUsername").onclick=saveUsername;
 
 async function auth(mode){
  const email=$("email").value.trim(),password=$("password").value,displayName=$("displayName").value.trim();
@@ -307,7 +309,7 @@ async function submitPdfReview(card){
 }
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;$("usernameInput").value=currentUsername;await refreshUsernameStatus();
+ $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;
   const [purchaseRes,orderRes,myReviewRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
