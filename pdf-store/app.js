@@ -53,7 +53,7 @@ let authMode="in";
 function setAuthMode(mode){
  authMode=mode;setAuthMethod("email");
  $("authTitle").textContent=mode==="in"?"Welcome back":"Create your account";
- $("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
+ $("displayName").hidden=mode!=="up";$("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
  $("signIn").hidden=mode!=="in";$("signUp").hidden=mode!=="up";
  $("authSwitch").hidden=false;$("forgotWrap").hidden=mode!=="in";
  $("authSwitch").innerHTML=mode==="in"?'নতুন অ্যাকাউন্ট লাগবে? <button type="button" id="showSignup" class="text-button">Create account</button>':'অ্যাকাউন্ট আছে? <button type="button" id="showLogin" class="text-button">Login</button>';
@@ -64,16 +64,26 @@ function setAuthMode(mode){
  $("recoveryMessage").textContent="";
 }
 
+async function ensureAccountDisplayName(user){
+ const saved=String(user?.user_metadata?.display_name||"").trim();
+ if(saved)return user;
+ const emailName=String(user?.email||"").split("@")[0].replace(/[._-]+/g," ").replace(/\s+/g," ").trim();
+ const generated=emailName?emailName.replace(/\b\w/g,ch=>ch.toUpperCase()):"RISE Learner";
+ const {data,error}=await db.auth.updateUser({data:{display_name:generated}});
+ return !error&&data?.user?data.user:{...user,user_metadata:{...(user.user_metadata||{}),display_name:generated}};
+}
+
 async function auth(mode){
- const email=$("email").value.trim(),password=$("password").value;
+ const email=$("email").value.trim(),password=$("password").value,displayName=$("displayName").value.trim();
  if(!email||!password){$("authMessage").textContent="Email ও password দাও।";return}
+ if(mode==="up"&&(!displayName||displayName.length>50)){$("authMessage").textContent="অ্যাকাউন্টের জন্য তোমার নাম লিখো (সর্বোচ্চ ৫০ অক্ষর)।";return}
  if(password.length<6){$("authMessage").textContent="Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return}
  $("signIn").disabled=true;$("signUp").disabled=true;
- const r=mode==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+ const r=mode==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password,options:{data:{display_name:displayName}}});
  $("signIn").disabled=false;$("signUp").disabled=false;
  if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
  if(mode==="in"){
-  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(supportOpenAfterLogin){supportOpenAfterLogin=false;$("supportWidget").hidden=false;$("supportFab").classList.add("is-open");await loadCustomerSupport()}if(selected)openPurchaseDialog();
+  currentUser=await ensureAccountDisplayName(r.data.user);$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(supportOpenAfterLogin){supportOpenAfterLogin=false;$("supportWidget").hidden=false;$("supportFab").classList.add("is-open");await loadCustomerSupport()}if(selected)openPurchaseDialog();
  }else{
   await db.auth.signOut();
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
@@ -231,12 +241,13 @@ async function loadPublicReviews(){
 }
 async function submitPdfReview(card){
  const productId=card.dataset.reviewProduct;
- const name=card.querySelector("[data-review-name]").value.trim();
+ const name=String(currentUser?.user_metadata?.display_name||"").trim();
  const rating=Number(card.querySelector("[data-review-rating]").value);
  const review=card.querySelector("[data-review-text]").value.trim();
  const msg=card.querySelector("[data-review-message]");
  const btn=card.querySelector("[data-review-submit]");
- if(!name||!review){msg.textContent="নাম ও রিভিউ লিখো।";return}
+ if(!name){msg.textContent="অ্যাকাউন্টের নাম পাওয়া যায়নি। আবার Login করো।";return}
+ if(!review){msg.textContent="রিভিউ লিখো।";return}
  if(name.length>50||review.length>1000||rating<1||rating>5){msg.textContent="নাম ৫০ অক্ষরের এবং রিভিউ ১০০০ অক্ষরের মধ্যে রাখো।";return}
  btn.disabled=true;msg.textContent="জমা হচ্ছে…";
  const {data:{user}}=await db.auth.getUser();
@@ -268,7 +279,7 @@ async function loadDashboard(){
  if(purchaseRes.error)$("myFiles").innerHTML='<p>PDF লোড হয়নি: '+esc(purchaseRes.error.message)+'</p>';
  else $("myFiles").innerHTML=owned.map((x,i)=>{
   const prior=(myReviewRes.data||[]).find(r=>String(r.product_id)===String(x.product_id));
-  return '<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button><div class="customer-review-form" data-review-product="'+esc(x.product_id)+'"><h4>'+(prior?"তোমার রিভিউ আপডেট করো":"এই PDF-এর রিভিউ দাও")+'</h4><input data-review-name maxlength="50" placeholder="তোমার প্রদর্শিত নাম" value="'+esc(prior?.display_name||"")+'"><select data-review-rating aria-label="Rating"><option value="5" '+(Number(prior?.rating||5)===5?"selected":"")+'>★★★★★ — 5 Star</option><option value="4" '+(Number(prior?.rating)===4?"selected":"")+'>★★★★☆ — 4 Star</option><option value="3" '+(Number(prior?.rating)===3?"selected":"")+'>★★★☆☆ — 3 Star</option><option value="2" '+(Number(prior?.rating)===2?"selected":"")+'>★★☆☆☆ — 2 Star</option><option value="1" '+(Number(prior?.rating)===1?"selected":"")+'>★☆☆☆☆ — 1 Star</option></select><textarea data-review-text maxlength="1000" rows="3" placeholder="তোমার অভিজ্ঞতা লিখো…">'+esc(prior?.review||"")+'</textarea><button type="button" data-review-submit>'+(prior?"Update Review":"Submit Review")+'</button><p data-review-message class="review-form-message"></p></div></div>';
+  return '<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button><div class="customer-review-form" data-review-product="'+esc(x.product_id)+'"><h4>'+(prior?"তোমার রিভিউ আপডেট করো":"এই PDF-এর রিভিউ দাও")+'</h4><div class="fixed-review-name">নাম: <b>'+esc(currentUser?.user_metadata?.display_name||"") +'</b> <small>অ্যাকাউন্টের নাম</small></div><select data-review-rating aria-label="Rating"><option value="5" '+(Number(prior?.rating||5)===5?"selected":"")+'>★★★★★ — 5 Star</option><option value="4" '+(Number(prior?.rating)===4?"selected":"")+'>★★★★☆ — 4 Star</option><option value="3" '+(Number(prior?.rating)===3?"selected":"")+'>★★★☆☆ — 3 Star</option><option value="2" '+(Number(prior?.rating)===2?"selected":"")+'>★★☆☆☆ — 2 Star</option><option value="1" '+(Number(prior?.rating)===1?"selected":"")+'>★☆☆☆☆ — 1 Star</option></select><textarea data-review-text maxlength="1000" rows="3" placeholder="তোমার অভিজ্ঞতা লিখো…">'+esc(prior?.review||"")+'</textarea><button type="button" data-review-submit>'+(prior?"Update Review":"Submit Review")+'</button><p data-review-message class="review-form-message"></p></div></div>';
  }).join("")||'<p class="muted">এখনো কোনো PDF কেনা হয়নি।</p>';
  $("myFiles").onclick=async e=>{
   const reviewButton=e.target.closest("[data-review-submit]");
