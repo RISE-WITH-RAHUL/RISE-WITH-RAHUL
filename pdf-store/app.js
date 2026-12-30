@@ -43,8 +43,10 @@ function updateAccountButton(){
 $("authBtn").onclick=()=>{
  if(currentUser){
   $("accountMenu").hidden=!$("accountMenu").hidden;
-  $("accountPanel").hidden=false;
-  if(!$("accountPanel").hidden){$("accountPanel").scrollIntoView({behavior:"smooth"});loadDashboard()}
+  if(!$("accountMenu").hidden){
+   $("menuUsernameInput").value=currentUsername||"";
+   refreshUsernameStatus();
+  }
  }else $("authDialog").showModal();
 };
 $("search").oninput=render;
