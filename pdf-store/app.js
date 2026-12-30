@@ -125,6 +125,20 @@ async function saveUsername(){
  await loadPublicReviews();
 }
 $("menuSaveUsername").onclick=saveUsername;
+$("setupNicknameSave").onclick=async()=>{
+ const value=$("setupNicknameInput").value.trim();
+ if(!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(value)){
+  $("setupNicknameMessage").textContent="৩–২০ অক্ষর; ইংরেজি অক্ষর দিয়ে শুরু করো।";
+  return;
+ }
+ $("setupNicknameSave").disabled=true;
+ const {data,error}=await db.rpc("set_my_username",{p_username:value});
+ $("setupNicknameSave").disabled=false;
+ if(error){$("setupNicknameMessage").textContent=error.message;return;}
+ currentUsername=String(data||value);
+ $("nicknameSetupDialog").close();
+ updateAccountButton();
+};
 
 async function auth(mode){
  const email=$("email").value.trim(),password=$("password").value,displayName=$("displayName").value.trim();
@@ -136,7 +150,17 @@ async function auth(mode){
  $("signIn").disabled=false;$("signUp").disabled=false;
  if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
  if(mode==="in"){
-  currentUser=r.data.user;currentUsername=await ensureUsername(currentUser);$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(supportOpenAfterLogin){supportOpenAfterLogin=false;$("supportWidget").hidden=false;$("supportFab").classList.add("is-open");await loadCustomerSupport()}if(selected)openPurchaseDialog();
+  currentUser=r.data.user;
+  const {data:beforeProfile}=await db.from("profiles").select("username").eq("id",currentUser.id).maybeSingle();
+  const hadNickname=!!String(beforeProfile?.username||"").trim();
+  currentUsername=await ensureUsername(currentUser);
+  $("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();
+  if(!hadNickname){
+   $("setupNicknameInput").value=currentUsername||"";
+   $("setupNicknameMessage").textContent="চাইলে নিজের পছন্দের Nickname দাও, অথবা অটোমেটিক নামটি রাখতে পারো।";
+   $("nicknameSetupDialog").showModal();
+  }
+  await loadDashboard();if(supportOpenAfterLogin){supportOpenAfterLogin=false;$("supportWidget").hidden=false;$("supportFab").classList.add("is-open");await loadCustomerSupport()}if(selected)openPurchaseDialog();
  }else{
   await db.auth.signOut();
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
