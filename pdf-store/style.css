@@ -9,3 +9,7 @@
 .history-list{display:grid;gap:10px}.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;background:#0b1020;border:1px solid var(--line);border-radius:13px}
 .status-pill{display:inline-block;padding:5px 10px;border-radius:30px;background:#252d49;font-size:12px}.status-approved{background:#123c35;color:#7af0c3}.status-rejected{background:#48242e;color:#ff9aa9}.status-pending{background:#47391c;color:#ffd77a}
 @media(max-width:600px){.account-panel{margin:20px 12px;padding:17px}.account-stats{gap:8px}.account-stats article{padding:12px}.account-stats strong{font-size:22px}.account-stats span{font-size:11px}.history-row{align-items:flex-start;flex-direction:column}}
+
+.sale-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0}.sale-price strong{font-size:23px;color:#7ce7f2}.old-price{text-decoration:line-through;color:#8992aa;font-size:14px}.discount{font-size:11px;color:#7af0c3;background:#123c35;padding:4px 8px;border-radius:30px}
+.product-state{display:block;margin:10px 0;color:#9ca8c5;font-size:13px}.owned-tag{color:#7af0c3}.pending-tag{color:#ffd77a}.admin-product-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.admin-product-actions button{padding:9px 12px}.muted{color:var(--muted)}
+#editDialog{max-width:460px}#editDialog label,.dbody label{display:grid;gap:7px;color:var(--muted);font-size:13px}#editDialog input{background:#0b1020;border:1px solid var(--line);border-radius:12px;color:white;padding:14px;width:100%}
