@@ -74,6 +74,18 @@ async function ensureUsername(user){
  if(error){console.error("Username setup:",error.message);return ""}
  return String(data||"");
 }
+async function refreshUsernameStatus(){
+ const msg=$("usernameMessage");
+ const {data,error}=await db.rpc("get_my_username_status");
+ if(error){msg.textContent="Username status লোড হয়নি: "+error.message;return}
+ const status=typeof data==="string"?JSON.parse(data):data;
+ if(status?.next_change_at){
+  const date=new Date(status.next_change_at);
+  msg.textContent="পরবর্তী Username পরিবর্তন করতে পারবে: "+date.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
+ }else{
+  msg.textContent="এখনই Username পরিবর্তন করতে পারবে।";
+ }
+}
 async function saveUsername(){
  const value=$("usernameInput").value.trim();
  const msg=$("usernameMessage"),btn=$("saveUsername");
@@ -81,10 +93,11 @@ async function saveUsername(){
  btn.disabled=true;msg.textContent="সেভ হচ্ছে…";
  const {data,error}=await db.rpc("set_my_username",{p_username:value});
  btn.disabled=false;
- if(error){msg.textContent=error.message.toLowerCase().includes("duplicate")||error.code==="23505"?"এই Username আগে থেকেই নেওয়া হয়েছে। অন্যটি দাও।":"সেভ হয়নি: "+error.message;return}
+ if(error){msg.textContent=error.message.toLowerCase().includes("duplicate")||error.code==="23505"?"এই Username আগে থেকেই নেওয়া হয়েছে। অন্যটি দাও।":"সেভ হয়নি: "+error.message;await refreshUsernameStatus();return}
  currentUsername=String(data||value);
  $("usernameInput").value=currentUsername;
  msg.textContent="Username সফলভাবে সেভ হয়েছে!";
+ await refreshUsernameStatus();
  await loadPublicReviews();
 }
 $("saveUsername").onclick=saveUsername;
@@ -282,7 +295,7 @@ async function submitPdfReview(card){
 }
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;$("usernameInput").value=currentUsername;
+ $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;$("usernameInput").value=currentUsername;await refreshUsernameStatus();
   const [purchaseRes,orderRes,myReviewRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
