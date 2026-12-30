@@ -270,7 +270,7 @@ $("submitOrder").onclick=async()=>{
  if(!selected)return;
  const pid=String(selected.id);
  const [pCheck,oCheck]=await Promise.all([
-  db.from("purchases").select("id").eq("product_id",selected.id).limit(1),
+  db.from("purchases").select("id").eq("user_id",user.id).eq("product_id",selected.id).limit(1),
   db.from("orders").select("id").eq("product_id",selected.id).eq("user_id",user.id).eq("status","pending").limit(1)
  ]);
  if(pCheck.error||oCheck.error){$("orderMessage").textContent="যাচাই করা যায়নি: "+(pCheck.error||oCheck.error).message;return}
