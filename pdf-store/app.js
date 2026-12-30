@@ -30,7 +30,7 @@ function render(){
   const priceHtml=old>price?'<div class="sale-price"><strong>'+money(price)+'</strong><span class="old-price">'+money(old)+'</span><span class="discount">OFFER</span></div>':'<div class="price">'+money(price)+'</div>';
   const state=owned?'<span class="product-state owned-tag">✓ Already purchased — My Account থেকে Download করো</span>':pending?'<span class="product-state pending-tag">⏳ Purchase request pending</span>':'';
   const button=owned?'<button disabled>Purchased</button>':pending?'<button disabled>Request Pending</button>':'<button data-id="'+esc(id)+'">Get this PDF</button>';
-  return '<article><div class="cover">✧ PDF</div><div class="pbody"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||"RISE WITH RAHUL learning resource")+'</p>'+priceHtml+state+button+'</div></article>';
+  const cover=p.cover_path?db.storage.from('covers').getPublicUrl(p.cover_path).data.publicUrl:'';\n  return '<article><div class="cover">'+(cover?'<img src="'+esc(cover)+'" alt="'+esc(p.title)+' cover" loading="lazy" decoding="async">':'✧ PDF')+'</div><div class="pbody"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||"RISE WITH RAHUL learning resource")+'</p>'+priceHtml+state+button+'</div></article>';
  }).join("")||'<p>কোনো PDF পাওয়া যায়নি।</p>';
 }
 function updateAccountButton(){
