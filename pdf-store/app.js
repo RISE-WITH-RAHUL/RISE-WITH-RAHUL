@@ -86,7 +86,7 @@ $("sendPhoneOtp").onclick=async()=>{
 };
 $("verifyPhoneOtp").onclick=async()=>{
  const token=$("phoneCode").value.trim();
- if(!/^\\d{6}$/.test(token)){$("phoneAuthMessage").textContent="৬ সংখ্যার OTP দাও।";return}
+ if(!/^\d{6}$/.test(token)){$("phoneAuthMessage").textContent="৬ সংখ্যার OTP দাও।";return}
  $("verifyPhoneOtp").disabled=true;
  const {data,error}=await db.auth.verifyOtp({phone:pendingPhone,token,type:"sms"});
  $("verifyPhoneOtp").disabled=false;
@@ -231,7 +231,7 @@ $("sendAccountPhoneOtp").onclick=async()=>{
 };
 $("verifyAccountPhoneOtp").onclick=async()=>{
  const token=$("accountPhoneCode").value.trim();
- if(!/^\\d{6}$/.test(token)){$("phoneLinkMessage").textContent="৬ সংখ্যার OTP দাও।";return}
+ if(!/^\d{6}$/.test(token)){$("phoneLinkMessage").textContent="৬ সংখ্যার OTP দাও।";return}
  $("verifyAccountPhoneOtp").disabled=true;
  const {data,error}=await db.auth.verifyOtp({phone:pendingLinkedPhone,token,type:"phone_change"});
  $("verifyAccountPhoneOtp").disabled=false;
