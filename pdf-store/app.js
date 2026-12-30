@@ -38,7 +38,8 @@ function updateAccountButton(){
  $("authBtn").textContent=currentUser?"My Account":"Login";
  $("accountPanel").hidden=!currentUser;
  $("accountMenu").hidden=true;
- $("menuAccountEmail").textContent=currentUser?.email||"";\n $("menuUsernameInput").value=currentUsername||"";
+ $("menuAccountEmail").textContent=currentUser?.email||"";
+ $("menuUsernameInput").value=currentUsername||"";
 }
 $("authBtn").onclick=()=>{
  if(currentUser){
