@@ -218,20 +218,61 @@ $("supportSend")?.addEventListener("click",async()=>{
  if(error){$("supportThreadStatus").textContent="Message পাঠানো যায়নি: "+error.message;return}
  $("supportInput").value="";await loadCustomerSupport();
 });
+
+async function loadPublicReviews(){
+ const grid=$("reviewsGrid");if(!grid)return;
+ const {data,error}=await db.from("pdf_reviews").select("id,product_id,display_name,rating,review,created_at,products(title)").order("created_at",{ascending:false}).limit(60);
+ if(error){grid.innerHTML='<p class="muted">রিভিউ এখনো সেটআপ করা হয়নি।</p>';return}
+ grid.innerHTML=(data||[]).map(r=>{
+  const stars="★".repeat(Number(r.rating||0))+"☆".repeat(5-Number(r.rating||0));
+  const date=r.created_at?new Date(r.created_at).toLocaleDateString("en-BD"):"";
+  return '<article class="review-card"><div class="review-stars">'+stars+'</div><b>'+esc(r.display_name||"Verified Buyer")+'</b><span class="verified-badge">✓ Verified Purchase</span><p>'+esc(r.review)+'</p><small>'+esc(r.products?.title||"Purchased PDF")+(date?" · "+esc(date):"")+'</small></article>';
+ }).join("")||'<p class="muted">এখনো কোনো রিভিউ নেই। PDF কিনে প্রথম রিভিউটি তুমি দিতে পারো!</p>';
+}
+async function submitPdfReview(card){
+ const productId=card.dataset.reviewProduct;
+ const name=card.querySelector("[data-review-name]").value.trim();
+ const rating=Number(card.querySelector("[data-review-rating]").value);
+ const review=card.querySelector("[data-review-text]").value.trim();
+ const msg=card.querySelector("[data-review-message]");
+ const btn=card.querySelector("[data-review-submit]");
+ if(!name||!review){msg.textContent="নাম ও রিভিউ লিখো।";return}
+ if(name.length>50||review.length>1000||rating<1||rating>5){msg.textContent="নাম ৫০ অক্ষরের এবং রিভিউ ১০০০ অক্ষরের মধ্যে রাখো।";return}
+ btn.disabled=true;msg.textContent="জমা হচ্ছে…";
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){btn.disabled=false;msg.textContent="রিভিউ দিতে Login করো।";return}
+ const {data:purchase,error:purchaseError}=await db.from("purchases").select("id").eq("user_id",user.id).eq("product_id",productId).limit(1);
+ if(purchaseError||!purchase?.length){btn.disabled=false;msg.textContent="শুধু কেনা PDF-এর জন্য রিভিউ দেওয়া যাবে।";return}
+ const {data:existing}=await db.from("pdf_reviews").select("id").eq("user_id",user.id).eq("product_id",productId).maybeSingle();
+ const payload={user_id:user.id,product_id:productId,display_name:name,rating,review};
+ const result=existing?.id
+  ?await db.from("pdf_reviews").update(payload).eq("id",existing.id)
+  :await db.from("pdf_reviews").insert(payload);
+ btn.disabled=false;
+ if(result.error){msg.textContent="রিভিউ জমা হয়নি: "+result.error.message;return}
+ msg.textContent="ধন্যবাদ! তোমার রিভিউ প্রকাশিত হয়েছে।";
+ await loadPublicReviews();
+}
 async function loadDashboard(){
  if(!currentUser)return;
  $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;
-  const [purchaseRes,orderRes]=await Promise.all([
+  const [purchaseRes,orderRes,myReviewRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
-  db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false})
+  db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
+  db.from("pdf_reviews").select("id,product_id,display_name,rating,review").eq("user_id",currentUser.id)
  ]);
  const owned=purchaseRes.data||[],orders=orderRes.data||[];
  ownedIds=new Set(owned.map(x=>String(x.product_id)));
  pendingIds=new Set(orders.filter(o=>o.status==="pending").map(o=>String(o.product_id)));
  $("ownedCount").textContent=owned.length;$("orderCount").textContent=orders.length;$("pendingCount").textContent=orders.filter(o=>o.status==="pending").length;
  if(purchaseRes.error)$("myFiles").innerHTML='<p>PDF লোড হয়নি: '+esc(purchaseRes.error.message)+'</p>';
- else $("myFiles").innerHTML=owned.map((x,i)=>'<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button></div>').join("")||'<p class="muted">এখনো কোনো PDF কেনা হয়নি।</p>';
+ else $("myFiles").innerHTML=owned.map((x,i)=>{
+  const prior=(myReviewRes.data||[]).find(r=>String(r.product_id)===String(x.product_id));
+  return '<div class="owned-card"><b>'+esc(x.products?.title||"Purchased PDF")+'</b><p>আপনার অ্যাকাউন্টে আনলক করা আছে</p><button data-download="'+i+'">Download PDF</button><div class="customer-review-form" data-review-product="'+esc(x.product_id)+'"><h4>'+(prior?"তোমার রিভিউ আপডেট করো":"এই PDF-এর রিভিউ দাও")+'</h4><input data-review-name maxlength="50" placeholder="তোমার প্রদর্শিত নাম" value="'+esc(prior?.display_name||"")+'"><select data-review-rating aria-label="Rating"><option value="5" '+(Number(prior?.rating||5)===5?"selected":"")+'>★★★★★ — 5 Star</option><option value="4" '+(Number(prior?.rating)===4?"selected":"")+'>★★★★☆ — 4 Star</option><option value="3" '+(Number(prior?.rating)===3?"selected":"")+'>★★★☆☆ — 3 Star</option><option value="2" '+(Number(prior?.rating)===2?"selected":"")+'>★★☆☆☆ — 2 Star</option><option value="1" '+(Number(prior?.rating)===1?"selected":"")+'>★☆☆☆☆ — 1 Star</option></select><textarea data-review-text maxlength="1000" rows="3" placeholder="তোমার অভিজ্ঞতা লিখো…">'+esc(prior?.review||"")+'</textarea><button type="button" data-review-submit>'+(prior?"Update Review":"Submit Review")+'</button><p data-review-message class="review-form-message"></p></div></div>';
+ }).join("")||'<p class="muted">এখনো কোনো PDF কেনা হয়নি।</p>';
  $("myFiles").onclick=async e=>{
+  const reviewButton=e.target.closest("[data-review-submit]");
+  if(reviewButton){const reviewCard=reviewButton.closest("[data-review-product]");await submitPdfReview(reviewCard);return}
   const b=e.target.closest("[data-download]");if(!b)return;const item=owned[Number(b.dataset.download)];
   if(!item?.products?.file_path){alert("PDF file path পাওয়া যায়নি।");return}
   b.disabled=true;b.textContent="Preparing…";const fileName=(String(item.products?.title||"RISE-WITH-RAHUL-PDF").replace(/[\\/:*?"<>|]+/g,"-").trim()||"RISE-WITH-RAHUL-PDF")+".pdf";const {data,error}=await db.storage.from("pdfs").createSignedUrl(item.products.file_path,120,{download:fileName});
@@ -243,5 +284,6 @@ async function loadDashboard(){
  }).join("")||'<p class="muted">এখনো কোনো Order নেই।</p>';
  if(!$("supportWidget").hidden)await loadCustomerSupport();
  render();
+ await loadPublicReviews();
 }
 load();
