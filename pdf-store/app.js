@@ -40,7 +40,6 @@ $("authBtn").onclick=()=>{
  }else $("authDialog").showModal();
 };
 $("search").oninput=render;
-$("authBtn").onclick=()=>{if(currentUser){$("accountPanel").hidden=!$("accountPanel").hidden;if(!$("accountPanel").hidden){$("accountPanel").scrollIntoView({behavior:"smooth"});loadDashboard()}}else $("authDialog").showModal()};
 let authMode="in";
 function setAuthMode(mode){
  authMode=mode;
