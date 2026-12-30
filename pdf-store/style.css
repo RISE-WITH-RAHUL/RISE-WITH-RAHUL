@@ -165,3 +165,14 @@ button:active,.cta:active{transform:translateY(0)}
 #orders article p{overflow-wrap:anywhere;line-height:1.7;color:var(--muted)}
 #orders article b{color:#dce7ff}
 @media(max-width:600px){#admin{margin:12px auto!important;padding:10px!important}.admin-tabs{top:70px;padding:9px;gap:7px;border-radius:13px}.admin-tabs button{padding:10px 12px;font-size:12px}.admin-tab-panel{padding:14px;border-radius:15px}.admin-tab-panel>h2{font-size:20px}}
+
+/* Storefront sample ratings and reviews */
+.reviews-section{max-width:1120px;margin:0 auto;padding:24px 22px 82px}
+.reviews-heading{margin-bottom:22px}.reviews-heading h2{margin:8px 0}.reviews-heading p{max-width:680px;color:var(--muted);line-height:1.7}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}
+.review-card{padding:19px;background:linear-gradient(150deg,#171d34,#0e1324);border:1px solid var(--line);border-radius:16px}
+.review-card .review-stars{color:#f2b84b;font-size:19px;letter-spacing:2px;margin-bottom:10px}
+.review-card b{display:block;color:#e8edff;font-size:13px}
+.review-card p{min-height:62px;color:#c0c9df;font-size:14px;line-height:1.7;margin:10px 0 13px}
+.review-card small{display:inline-block;color:#91a0bd;background:#202b45;border:1px solid #34415f;border-radius:20px;padding:5px 9px;font-size:10px;letter-spacing:.04em}
+@media(max-width:600px){.reviews-section{padding:18px 14px 60px}.reviews-grid{grid-template-columns:1fr}.review-card p{min-height:0}}
