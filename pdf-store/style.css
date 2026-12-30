@@ -50,3 +50,16 @@
 #authDialog #authMessage{line-height:1.6;margin:0}
 #authDialog .password-wrap{width:100%}
 @media(max-width:480px){#authDialog .dbody{padding:18px}#authDialog .dhead{padding:17px 18px}}
+
+/* Dual email and Bangladesh phone OTP authentication */
+.auth-method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#0b1020;border:1px solid var(--line);border-radius:14px}
+.auth-method{background:transparent;color:var(--muted);padding:11px 8px}
+.auth-method.active{background:linear-gradient(110deg,#7866f6,#4e9fe9);color:#fff}
+#phoneLoginPanel{display:grid;gap:12px}
+#phoneLoginPanel[hidden],#emailLoginPanel[hidden],#phoneLinkForm[hidden]{display:none!important}
+#phoneLoginPanel input,#phoneLinkForm input{background:#0b1020;border:1px solid var(--line);border-radius:12px;color:#fff;padding:14px;width:100%;min-height:48px}
+.phone-help{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+#phoneAuthMessage,#phoneLinkMessage{color:var(--cyan);font-size:13px;line-height:1.6;margin:0}
+.phone-link-box{margin-top:15px;padding:15px;background:#0b1020;border:1px solid var(--line);border-radius:14px}
+#phoneLinkForm{display:grid;gap:10px;margin-top:12px}
+#phoneLinkForm button{min-height:44px}
