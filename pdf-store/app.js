@@ -84,7 +84,6 @@ async function saveUsername(){
  if(error){msg.textContent=error.message.toLowerCase().includes("duplicate")||error.code==="23505"?"এই Username আগে থেকেই নেওয়া হয়েছে। অন্যটি দাও।":"সেভ হয়নি: "+error.message;return}
  currentUsername=String(data||value);
  $("usernameInput").value=currentUsername;
- $("reviewUsernameLabel").textContent=currentUsername;
  msg.textContent="Username সফলভাবে সেভ হয়েছে!";
  await loadPublicReviews();
 }
@@ -283,7 +282,7 @@ async function submitPdfReview(card){
 }
 async function loadDashboard(){
  if(!currentUser)return;
- $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;$("usernameInput").value=currentUsername;$("reviewUsernameLabel").textContent=currentUsername||"Username সেট করো";
+ $("accountPanel").hidden=false;$("accountEmail").textContent=currentUser.email||"Customer account";$("customerUserId").textContent=currentUser.id;$("usernameInput").value=currentUsername;
   const [purchaseRes,orderRes,myReviewRes]=await Promise.all([
   db.from("purchases").select("product_id,products(title,file_path)"),
   db.from("orders").select("id,product_id,amount,payment_method,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
