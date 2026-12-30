@@ -63,3 +63,16 @@
 .phone-link-box{margin-top:15px;padding:15px;background:#0b1020;border:1px solid var(--line);border-radius:14px}
 #phoneLinkForm{display:grid;gap:10px;margin-top:12px}
 #phoneLinkForm button{min-height:44px}
+
+.support-box{margin-top:28px;padding:18px;background:#0b1020;border:1px solid var(--line);border-radius:16px}
+.support-box h3{margin:0 0 8px}.support-box textarea{width:100%;resize:vertical;margin-top:12px;background:#090f20;border:1px solid var(--line);border-radius:12px;color:#fff;padding:13px;font:inherit}
+.support-messages{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow:auto;padding:10px 0}
+.support-message{max-width:85%;padding:10px 13px;border-radius:13px;background:#1a2340;overflow-wrap:anywhere}
+.support-message p{margin:0;white-space:pre-wrap;line-height:1.5}.support-message small{display:block;margin-top:6px;color:var(--muted);font-size:10px;letter-spacing:0}
+.support-message.mine{align-self:flex-end;background:#35306c}.support-message.theirs{align-self:flex-start}
+.support-actions{display:flex;gap:8px;margin-top:10px}.support-actions button{min-height:42px}
+.support-admin-layout{display:grid;grid-template-columns:minmax(220px, .8fr) minmax(0,1.4fr);gap:14px}
+.support-thread-list{display:grid;gap:8px;align-content:start}.support-thread-item{text-align:left;width:100%;background:#0b1020;border:1px solid var(--line);padding:12px;border-radius:12px}
+.support-admin-chat{padding:14px;background:#0b1020;border:1px solid var(--line);border-radius:14px;min-width:0}
+.support-admin-chat textarea{width:100%;margin-top:10px;background:#090f20;border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px;font:inherit}
+@media(max-width:650px){.support-admin-layout{grid-template-columns:1fr}.support-thread-list{max-height:230px;overflow:auto}}
