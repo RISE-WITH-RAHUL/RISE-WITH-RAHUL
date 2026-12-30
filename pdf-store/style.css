@@ -24,3 +24,9 @@
 .account-menu p{margin:0 0 12px;color:#dce4ff;font-size:13px;overflow-wrap:anywhere}
 .account-menu button{width:100%}
 @media(max-width:600px){.account-menu{right:0;width:min(260px,82vw)}}
+
+#recoveryPanel{display:grid;gap:10px;padding:14px;margin:8px 0;background:#0b1020;border:1px solid var(--line);border-radius:13px}
+#recoveryPanel[hidden]{display:none}
+#recoveryPanel h3{margin:0 0 4px}
+#recoveryMessage{font-size:13px;color:var(--cyan);margin:0}
+#forgotWrap{margin:0;text-align:right}
