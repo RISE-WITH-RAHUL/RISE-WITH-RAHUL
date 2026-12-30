@@ -19,6 +19,37 @@ $("upload").onclick=async()=>{
  if(ins.error){$("uploadMsg").textContent="PDF Storage-এ উঠেছে, কিন্তু product save হয়নি: "+ins.error.message+". File path: "+path;return}
  $("uploadMsg").textContent="PDF publish হয়েছে!";$("title").value="";$("description").value="";$("price").value="50";$("originalPrice").value="500";$("pdfFile").value="";await loadProducts();
 };
+let manualTargetUser=null;
+$("findManualUser").onclick=async()=>{
+ const id=$("manualUserId").value.trim();
+ $("manualGrantArea").hidden=true;$("manualUserMsg").textContent="Searching…";
+ $("manualGrantMsg").textContent="";
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){
+  $("manualUserMsg").textContent="সঠিক User ID (UUID) দাও।";return;
+ }
+ const {data,error}=await db.from("profiles").select("id,role,created_at").eq("id",id).maybeSingle();
+ if(error){$("manualUserMsg").textContent="User search হয়নি: "+error.message+" (profiles table-এ Admin SELECT permission লাগতে পারে)";return}
+ if(!data){$("manualUserMsg").textContent="এই User ID পাওয়া যায়নি। কাস্টমারকে Account থেকে User ID পাঠাতে বলো।";return}
+ manualTargetUser=data;
+ $("manualUserInfo").textContent="User ID verified: "+data.id;
+ $("manualProduct").innerHTML='<option value="">PDF নির্বাচন করো</option>'+productsCache.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+ $("manualGrantArea").hidden=false;
+ $("manualUserMsg").textContent="User পাওয়া গেছে। এখন PDF নির্বাচন করো।";
+};
+$("grantManualAccess").onclick=async()=>{
+ if(!manualTargetUser){$("manualGrantMsg").textContent="আগে User Search করো।";return}
+ const productId=$("manualProduct").value;
+ if(!productId){$("manualGrantMsg").textContent="একটি PDF নির্বাচন করো।";return}
+ $("grantManualAccess").disabled=true;
+ const existing=await db.from("purchases").select("id").eq("user_id",manualTargetUser.id).eq("product_id",productId).limit(1);
+ if(existing.error){$("manualGrantMsg").textContent="আগের access যাচাই হয়নি: "+existing.error.message;$("grantManualAccess").disabled=false;return}
+ if(existing.data?.length){$("manualGrantMsg").textContent="এই User-এর PDF access আগে থেকেই আছে।";$("grantManualAccess").disabled=false;return}
+ const {error}=await db.from("purchases").insert({user_id:manualTargetUser.id,product_id:productId});
+ $("grantManualAccess").disabled=false;
+ if(error){$("manualGrantMsg").textContent="Access দেওয়া যায়নি: "+error.message;return}
+ const p=productsCache.find(x=>String(x.id)===String(productId));
+ $("manualGrantMsg").textContent="সফল! "+(p?.title||"PDF")+" এখন এই User-এর My Account-এ Download করা যাবে।";
+};
 async function loadOrders(){
  const {data,error}=await db.from("orders").select("id,user_id,product_id,sender_number,transaction_id,status,created_at").order("created_at",{ascending:false});
  if(error){$("orders").textContent="Orders load error: "+error.message;return}
