@@ -48,7 +48,7 @@ async function auth(mode){
  $("signIn").disabled=false;$("signUp").disabled=false;
  if(r.error){$("authMessage").textContent=mode==="in"?"Login হয়নি: "+r.error.message:"Account তৈরি হয়নি: "+r.error.message;return}
  if(mode==="in"){
-  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();
+  currentUser=r.data.user;$("authMessage").textContent="Login successful";$("authDialog").close();updateAccountButton();await loadDashboard();if(selected)openPurchaseDialog();
  }else{
   await db.auth.signOut();
   $("authMessage").textContent="Account তৈরি হয়েছে! এখন একই Email ও Password দিয়ে Login করো।";
@@ -64,7 +64,24 @@ $("togglePassword").onclick=()=>{
  $("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");
 };
 $("signOut").onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return}currentUser=null;ownedIds.clear();pendingIds.clear();updateAccountButton();$("myFiles").innerHTML="";$("orderHistory").innerHTML="";$("accountPanel").hidden=true;render()};
-$("products").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;selected=products.find(p=>String(p.id)===b.dataset.id);$("buyTitle").textContent=selected.title+" — "+money(selected.price??50);$("orderMessage").textContent="";$("buyDialog").showModal()};
+function openPurchaseDialog(){
+ if(!selected)return;
+ $("buyTitle").textContent=selected.title+" — "+money(selected.price??50);
+ $("orderMessage").textContent="";
+ $("buyDialog").showModal();
+}
+$("products").onclick=e=>{
+ const b=e.target.closest("[data-id]");if(!b)return;
+ selected=products.find(p=>String(p.id)===b.dataset.id);
+ if(!selected)return;
+ if(!currentUser){
+  setAuthMode("in");
+  $("authMessage").textContent="PDF কিনতে হলে আগে Login অথবা Create account করতে হবে। Login সফল হলে Payment পেজ খুলবে।";
+  $("authDialog").showModal();
+  return;
+ }
+ openPurchaseDialog();
+};
 $("copyNumber").onclick=()=>navigator.clipboard.writeText("01931190672");
 $("submitOrder").onclick=async()=>{
  const {data:{user}}=await db.auth.getUser();
