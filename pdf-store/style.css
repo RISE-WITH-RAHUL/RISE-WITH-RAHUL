@@ -150,3 +150,18 @@ button:active,.cta:active{transform:translateY(0)}
 .cover{height:auto;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(135deg,#242d5b,#473a83)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
 #admin .dbody small{display:block;color:var(--muted);font-size:11px;letter-spacing:0;margin-top:4px}
+
+
+/* Compact admin dashboard with dedicated sections */
+#admin{max-width:1100px!important;margin:22px auto!important;padding:16px!important}
+#admin>h1{margin:8px 0 18px;font-size:clamp(26px,5vw,36px)}
+.admin-tabs{position:sticky;top:70px;z-index:2;display:flex;gap:9px;overflow-x:auto;padding:12px;margin:0 0 22px;background:#0c1222ed;border:1px solid var(--line);border-radius:16px;scrollbar-width:thin}
+.admin-tabs button{flex:0 0 auto;white-space:nowrap;padding:11px 15px;background:#1b2540;border:1px solid #34415f;color:#c8d3ed;font-size:13px}
+.admin-tabs button.active{background:linear-gradient(120deg,#7866f6,#399cff);border-color:#8b7cff;color:#fff;box-shadow:0 5px 18px #7866f633}
+.admin-tab-panel{padding:20px;background:linear-gradient(145deg,#121a2e,#0d1323);border:1px solid var(--line);border-radius:18px;min-height:240px}
+.admin-tab-panel[hidden]{display:none!important}
+.admin-tab-panel>h2{font-size:23px;margin:2px 0 15px}
+#orders article,#library article,#recycleBin article{padding:16px!important;margin:12px 0!important}
+#orders article p{overflow-wrap:anywhere;line-height:1.7;color:var(--muted)}
+#orders article b{color:#dce7ff}
+@media(max-width:600px){#admin{margin:12px auto!important;padding:10px!important}.admin-tabs{top:70px;padding:9px;gap:7px;border-radius:13px}.admin-tabs button{padding:10px 12px;font-size:12px}.admin-tab-panel{padding:14px;border-radius:15px}.admin-tab-panel>h2{font-size:20px}}
