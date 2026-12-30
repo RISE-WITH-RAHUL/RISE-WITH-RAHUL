@@ -89,7 +89,7 @@ $("search").oninput=render;
 let authMode="in";
 
 function setAuthMode(mode){
- authMode=mode;setAuthMethod("email");
+ authMode=mode;
  $("authTitle").textContent=mode==="in"?"Welcome back":"Create your account";
  $("displayName").hidden=true;$("email").hidden=false;$("password").hidden=false;$("togglePassword").hidden=false;
  $("signIn").hidden=mode!=="in";$("signUp").hidden=mode!=="up";
