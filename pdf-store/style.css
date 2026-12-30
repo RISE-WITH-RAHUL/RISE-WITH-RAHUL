@@ -203,3 +203,12 @@ button:active,.cta:active{transform:translateY(0)}
 .account-menu .username-edit{align-items:stretch}.account-menu .username-edit input{width:100%;min-width:0;background:#0b1020;border:1px solid var(--line);border-radius:10px;color:#fff;padding:11px}.account-menu .username-edit button{width:auto;flex:0 0 auto;padding:10px 12px}.account-menu .username-settings{margin:12px 0}.account-menu #menuUsernameMessage{white-space:normal;line-height:1.5}
 
 .account-menu .nickname-display{width:100%;text-align:left;background:#202a45;border:1px solid #3b4b70;margin:10px 0;padding:12px 14px;color:#aee8ff}.account-menu .nickname-display:active{transform:scale(.99)}#nicknameSetupDialog{max-width:440px}#nicknameSetupDialog .dbody p{line-height:1.6;color:var(--muted)}
+
+/* Compact account shortcuts */
+.account-shortcuts{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 4px}
+.account-shortcuts button{min-width:155px}
+.account-view{margin-top:18px;padding:18px;background:#0b1020;border:1px solid var(--line);border-radius:16px}
+.view-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.view-heading h3{margin:0 0 14px}
+.view-heading button{padding:8px 12px;font-size:12px}
+@media(max-width:600px){.account-shortcuts{display:grid;grid-template-columns:1fr 1fr}.account-shortcuts button{min-width:0;padding:12px 8px;font-size:12px}.account-view{padding:13px}}
